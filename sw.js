@@ -3,7 +3,7 @@
    the browser then downloads all files again and removes the old copy. */
 'use strict';
 
-const CACHE = 'gym-bro-chicken-v4';
+const CACHE = 'gym-bro-chicken-v5';
 const PAGE = './';
 const ASSETS = [
   PAGE,
