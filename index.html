@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gym Bro Chicken</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Your pocket gym bro. Three habits a day, one very motivated chicken.">
+<meta name="theme-color" content="#0f0b14">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Bro">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<style>
+  :root {
+    --bg: #0f0b14;
+    --panel: #1c1624;
+    --panel-hi: #271f32;
+    --line: #372c45;
+    --text: #fff8e7;
+    --muted: #b3a6c2;
+    --go: #4dff88;
+    --go-ink: #04240f;
+    --hot: #ff5a4f;
+    --yolk: #ffcb3d;
+    --aqua: #46dcff;
+    --radius: 20px;
+    --display: "Avenir Next Condensed", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", Impact, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --glow: var(--yolk);
+  }
+
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); overscroll-behavior: none; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 540px;
+    overflow-x: clip;          /* the pulsing aura is wider than narrow screens */
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ---------- Header ---------- */
+  .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+
+  .tile {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 9px 13px;
+  }
+
+  .streak { display: flex; align-items: center; gap: 8px; }
+  .streak .flame { font-size: 26px; line-height: 1; filter: grayscale(1) opacity(.5); transition: filter .4s; }
+  .streak.lit .flame { filter: drop-shadow(0 0 8px var(--hot)); animation: flicker 1.6s ease-in-out infinite; }
+  .streak.lit { border-color: color-mix(in srgb, var(--hot) 55%, var(--line)); }
+
+  .label {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .level-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .xp-text { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .xp-bar { height: 8px; margin-top: 5px; border-radius: 8px; background: #0a070e; overflow: hidden; }
+  .xp-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 8px;
+    background: var(--aqua);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform .6s var(--spring);
+  }
+
+  .icon-btn {
+    position: absolute;
+    right: 0; bottom: 0;
+    width: 46px; height: 46px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .icon-btn .waves { transition: opacity .2s; }
+  .icon-btn .slash { opacity: 0; }
+  .icon-btn[aria-pressed="false"] .waves { opacity: 0; }
+  .icon-btn[aria-pressed="false"] .slash { opacity: 1; }
+
+  .freezes { margin-top: 5px; font-size: 12px; line-height: 1.2; font-weight: 700; color: #b9ecff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* A freeze saved the streak: icy glow until the first task of the new day */
+  .streak.frozen { background: #14283a; border-color: #8fe6ff; box-shadow: 0 0 18px rgba(70, 220, 255, .45), inset 0 0 14px rgba(143, 230, 255, .22); }
+  .streak.frozen .flame { filter: drop-shadow(0 0 8px var(--aqua)); animation: none; }
+  .streak.frozen .label { color: #d8f6ff; }
+
+  /* ---------- Stage ---------- */
+  .stage { position: relative; flex: 1 1 0; min-height: 200px; display: flex; flex-direction: column; align-items: center; }
+
+  .bubble {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    max-width: 340px;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+    padding: 8px 16px;
+    border-radius: 18px;
+    background: var(--text);
+    color: #21152b;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    margin-left: -10px;
+    border: 10px solid transparent;
+    border-top-color: var(--text);
+    border-bottom: 0;
+  }
+  .bubble.pop { animation: pop .4s var(--spring); }
+
+  .character-area { flex: 1; width: 100%; min-height: 0; container-type: size; display: grid; place-items: center; }
+
+  .character-container {
+    position: relative;
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+  }
+
+  /* A weight plate behind the chicken: each lit segment is one finished task */
+  .plate { position: absolute; inset: 3%; overflow: visible; }
+  .plate .disc { fill: #17111e; stroke: var(--line); stroke-width: 1; }
+  .plate .groove { fill: none; stroke: #261d31; stroke-width: 1.5; }
+  .plate .seg { fill: none; stroke: #2d2339; stroke-width: 7; stroke-linecap: round; transition: stroke .35s, filter .35s; }
+  .plate .seg.on { stroke: var(--go); filter: drop-shadow(0 0 5px var(--go)); }
+
+  .aura {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 66%);
+    opacity: .16;
+    transition: opacity .4s;
+  }
+  [data-mood="sleepy"] { --glow: #6d7bd6; }
+  [data-mood="pumped"] { --glow: var(--go); }
+  [data-mood="beast"] .aura { opacity: .5; animation: aura 1.8s ease-in-out infinite; }
+  .wear-aura, .frozen-day { --glow: var(--aqua); }
+  .frozen-day .aura { opacity: .4; }
+  [data-mood="beast"] .wear-aura { --glow: var(--yolk); }
+  .wear-aura .aura { opacity: .55; animation: aura 1.8s ease-in-out infinite; }
+  .wear-aura #character { filter: drop-shadow(0 0 9px var(--aqua)); }
+
+  .shadow {
+    position: absolute;
+    left: 24%; right: 24%; bottom: 3%;
+    height: 6%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    filter: blur(5px);
+  }
+
+  .swap { position: absolute; inset: 0; transition: transform .16s ease-in, opacity .16s; }
+  .swap.out { transform: scale(.86) translateY(4%); opacity: 0; }
+  .swap.in { animation: enter .5s var(--spring); }
+
+  .rig { position: absolute; inset: 0; transform-origin: 50% 94%; will-change: transform; }
+  .rig img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; pointer-events: none; }
+  .rig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  [data-mood="neutral"] .rig { animation: breathe 2.8s ease-in-out infinite; }
+  [data-mood="pumped"] .rig { animation: hype .75s ease-in-out infinite; }
+  [data-mood="sleepy"] .rig { animation: doze 4.5s ease-in-out infinite; }
+  [data-mood="beast"] .rig { animation: power 1.8s ease-in-out infinite; }
+
+  /* ---------- Tasks ---------- */
+  .gains { position: relative; display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+  .gains .label { font-size: 18px; }
+  .gains .full { color: var(--go); }
+  .gains .reset-info { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .tasks { display: grid; gap: 8px; }
+
+  .task {
+    --accent: var(--hot);
+    display: grid;
+    grid-template-columns: 42px 1fr auto 30px;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 60px;
+    padding: 7px 13px 7px 9px;
+    text-align: left;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    transition: background .25s, border-color .25s, box-shadow .25s, transform .12s;
+  }
+  .task:nth-child(2) { --accent: var(--yolk); }
+  .task:nth-child(3) { --accent: var(--aqua); }
+  .task:active { transform: scale(.97); }
+
+  .task .emoji {
+    width: 42px; height: 42px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .task .name { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(15px, 4.2vw, 18px); line-height: 1.15; }
+  .task .hint { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+  .task .xp { font-family: var(--display); font-weight: 800; font-size: 15px; color: var(--accent); white-space: nowrap; }
+
+  .check {
+    width: 30px; height: 30px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #5b4b6e;
+    border-radius: 50%;
+    transition: background .2s, border-color .2s;
+  }
+  .check svg { width: 18px; height: 18px; }
+  .check path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s .08s; }
+
+  .task[aria-pressed="true"] { background: #123322; border-color: var(--go); box-shadow: 0 0 16px rgba(77, 255, 136, .22); }
+  .task[aria-pressed="true"] .hint { color: #a9dcbb; }
+  .task[aria-pressed="true"] .xp { color: var(--go); }
+  .task[aria-pressed="true"] .check { background: var(--go); border-color: var(--go); animation: pop .4s var(--spring); }
+  .task[aria-pressed="true"] .check path { stroke-dashoffset: 0; }
+
+  /* ---------- Footer ---------- */
+  .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .btn {
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(14px, 3.7vw, 16px);
+    line-height: 1.15;
+    transition: transform .12s;
+  }
+  .btn { text-wrap: balance; }
+  .btn:active { transform: scale(.96); }
+  .btn.end { background: var(--yolk); color: #2a1a00; }
+  .btn.shop { position: relative; background: var(--panel-hi); border: 1px solid var(--line); }
+  .btn.shop.new::after {
+    content: "";
+    position: absolute;
+    top: -3px; right: -3px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--hot);
+    border: 2px solid var(--bg);
+  }
+
+  .share-link {
+    grid-column: 1 / -1;
+    min-height: 40px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--muted);
+    transition: color .25s, border-color .25s, background .25s;
+  }
+  .share-link.hot { color: var(--go); border-color: var(--go); background: #123322; animation: pop .4s var(--spring); }
+
+  /* Normal mode: the day closes at midnight, so there is no End Day button and two equal buttons share the row */
+  .app:not(.testing) .btn.end { display: none; }
+  .app:not(.testing) .actions { grid-template-columns: 1fr 1fr; }
+  .app:not(.testing) .share-link { grid-area: auto; order: -1; min-height: 48px; font-size: clamp(13px, 3.6vw, 16px); border-radius: 16px; }
+  .app:not(.testing) .share-link:not(.hot) { color: var(--text); background: var(--panel-hi); border-color: var(--line); }
+
+  /* ---------- Gains Shop ---------- */
+  dialog {
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    margin: auto auto 0;
+    padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  dialog[open] { animation: sheet .32s cubic-bezier(.2, .9, .3, 1); }
+  dialog::backdrop { background: rgba(6, 3, 10, .72); }
+
+  .shop-head { display: flex; align-items: center; justify-content: space-between; }
+  .shop-head h2 { font-family: var(--display); font-weight: 800; font-size: 27px; }
+  .close { width: 44px; height: 44px; border-radius: 14px; background: var(--panel-hi); font-size: 18px; }
+  .shop-note { margin: 2px 0 14px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+
+  .rewards { display: grid; gap: 9px; padding: 0; list-style: none; }
+  .reward {
+    display: grid;
+    grid-template-columns: 58px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .reward .art { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 15px; background: var(--panel-hi); }
+  .reward .art svg { width: 46px; height: 46px; overflow: visible; }
+  .reward.locked .art svg { filter: grayscale(1) brightness(.55); }
+  .reward b { display: block; font-family: var(--display); font-weight: 800; font-size: 18px; }
+  .reward small { font-size: 13px; color: var(--muted); }
+  .reward .wear {
+    min-width: 82px; min-height: 44px;
+    padding: 0 12px;
+    border-radius: 14px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 15px;
+    background: var(--panel-hi);
+  }
+  .reward .wear[aria-pressed="true"] { background: var(--go); color: var(--go-ink); }
+  .reward .days { min-width: 82px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 16px; color: var(--muted); }
+
+  .reward.freeze { border-color: #2f6f8a; background: #101d29; }
+  .reward.freeze .art { font-size: 32px; background: #17384a; }
+  .freeze-bar { height: 6px; margin-top: 7px; border-radius: 6px; background: #0a070e; overflow: hidden; }
+  .freeze-bar i { display: block; height: 100%; border-radius: 6px; background: var(--aqua); }
+
+  .reset { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 16px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .reset.armed { color: var(--hot); }
+
+  /* ---------- Share card ---------- */
+  .card-preview {
+    display: grid;
+    place-items: center;
+    height: min(58vh, 620px);
+    height: min(58dvh, 620px);
+    aspect-ratio: 9 / 16;
+    max-width: 100%;
+    margin: 12px auto 14px;
+    border-radius: 18px;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line), 0 14px 40px rgba(0, 0, 0, .5);
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .card-preview img, .card-preview canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .card-error { margin-bottom: 12px; font-size: 14px; line-height: 1.4; text-align: center; }
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn.plain { background: var(--panel-hi); border: 1px solid var(--line); }
+  .btn.go { background: var(--go); color: var(--go-ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- Overlays ---------- */
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+
+  .toast {
+    position: absolute;
+    z-index: 30;
+    left: 50%;
+    bottom: -4px;
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 6px 16px;
+    min-height: 48px;
+    background: var(--panel-hi);
+    border: 1.5px solid var(--yolk);
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.25;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .3s var(--spring), opacity .2s, visibility .2s;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+  .toast span { padding-right: 8px; }
+  .toast button { min-height: 40px; padding: 0 14px; border-radius: 11px; background: var(--yolk); color: #2a1a00; font-family: var(--display); font-weight: 800; }
+  .toast button[hidden] { display: none; }
+
+  .level-up {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: min(21vw, 104px);
+    line-height: .9;
+    text-align: center;
+    color: var(--aqua);
+    -webkit-text-stroke: 10px var(--bg);
+    paint-order: stroke fill;
+  }
+  .level-up.show { animation: levelup 1.7s ease-out; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- Small screens ---------- */
+  @media (max-height: 700px) {
+    .app { gap: 7px; }
+    .task { min-height: 52px; padding-block: 4px; }
+    .task .emoji { width: 38px; height: 38px; }
+    .tasks { gap: 6px; }
+    .bubble { min-height: 46px; font-size: 14px; padding-block: 5px; }
+    .btn { min-height: 44px; }
+  }
+  /* Very short screens: sharing shrinks to its camera icon to leave room for the chicken */
+  @media (max-height: 620px) {
+    .testing .actions { grid-template-columns: minmax(0, 1fr) 44px auto; }
+    .testing .share-link { grid-area: 1 / 2; min-height: 44px; font-size: 20px; background: var(--panel-hi); border-color: var(--line); }
+    .testing .share-link .text { display: none; }
+    .testing .btn.shop { grid-area: 1 / 3; }
+    .testing .actions .btn { padding-inline: 8px; font-size: 13px; }
+  }
+  @media (max-width: 400px) {
+    .task { grid-template-columns: 36px 1fr auto 28px; gap: 9px; padding-inline: 9px 11px; }
+    .task .emoji { width: 36px; height: 36px; }
+    .task .hint { font-size: 12px; }
+    .task .xp { font-size: 14px; }
+    .check { width: 28px; height: 28px; }
+  }
+  @media (max-width: 380px) {
+    .gains .label { font-size: 16px; }
+    .gains .reset-info { font-size: 11px; }
+  }
+  @media (max-width: 370px) { .level-row .label { font-size: 16px; } }
+  @media (max-width: 350px) {
+    .label { font-size: 16px; }
+    .level-row .label { font-size: 14px; }
+    .tile { padding-inline: 10px; }
+    .xp-text { font-size: 11px; }
+    .gains .reset-info { display: none; }
+    /* XP moves under the checkmark so the task name keeps one line */
+    .task { grid-template-columns: 36px 1fr auto; row-gap: 1px; }
+    .task .emoji { grid-row: 1 / 3; }
+    .task .emoji + span { grid-row: 1 / 3; }
+    .task .check { grid-area: 1 / 3; justify-self: center; width: 24px; height: 24px; }
+    .task .xp { grid-area: 2 / 3; font-size: 11px; }
+  }
+
+  /* ---------- Motion ---------- */
+  @keyframes breathe { 50% { transform: scale(1.012, 1.028); } }
+  @keyframes hype {
+    0%, 100% { transform: scale(1.03, .97); }
+    45% { transform: translateY(-5%) scale(.985, 1.025); }
+  }
+  @keyframes doze {
+    0%, 100% { transform: rotate(-1.4deg) scale(1, .985); }
+    50% { transform: rotate(1.6deg) scale(1.01, 1.015); }
+  }
+  @keyframes power {
+    0%, 100% { transform: scale(1); }
+    50% { transform: translateY(-1.5%) scale(1.035); }
+  }
+  @keyframes aura { 50% { transform: scale(1.1); } }
+  @keyframes flicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.12) rotate(3deg); } }
+  @keyframes pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+  @keyframes enter { 0% { transform: scale(.86); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes sheet { from { transform: translateY(100%); } }
+  @keyframes levelup {
+    0% { opacity: 0; transform: scale(.4) rotate(-8deg); }
+    18% { opacity: 1; transform: scale(1.08) rotate(-4deg); }
+    75% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    100% { opacity: 0; transform: scale(1.12) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .level-up.show { animation-duration: 1.7s !important; }
+  }
+</style>
+</head>
+
+<body>
+<!-- Shared artwork: used both on the chicken and in the shop -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="art-crown" stroke="#5a2f12" stroke-width="14" stroke-linejoin="round">
+      <path fill="#ffcb3d" d="M-190 0 L-215 -190 L-105 -105 L0 -245 L105 -105 L215 -190 L190 0 Q0 34 -190 0Z"/>
+      <path fill="#f09a1f" d="M-190 0 L-196 -52 Q0 -14 196 -52 L190 0 Q0 34 -190 0Z"/>
+      <circle cx="0" cy="-245" r="24" fill="#ff5a4f"/>
+      <circle cx="-215" cy="-190" r="20" fill="#46dcff"/>
+      <circle cx="215" cy="-190" r="20" fill="#46dcff"/>
+    </g>
+    <g id="art-chain" fill="none" stroke-linecap="round">
+      <path d="M-210 0 Q0 320 210 0" stroke="#5a2f12" stroke-width="46"/>
+      <path d="M-210 0 Q0 320 210 0" stroke="#ffcb3d" stroke-width="26" stroke-dasharray="1 33"/>
+      <circle cx="0" cy="205" r="66" fill="#ffcb3d" stroke="#5a2f12" stroke-width="13"/>
+      <circle cx="0" cy="205" r="46" stroke="#f09a1f" stroke-width="8"/>
+      <path d="M-25 205H25M-25 187V223M25 187V223" stroke="#5a2f12" stroke-width="14"/>
+    </g>
+  </defs>
+</svg>
+
+<main class="app" id="app" data-mood="neutral">
+  <h1 class="sr">Gym Bro Chicken</h1>
+
+  <header class="hud">
+    <div class="tile streak" id="streakTile">
+      <span class="flame" id="flame" aria-hidden="true">🔥</span>
+      <span class="label" id="streakText">Streak:<br>0 days</span>
+    </div>
+    <div class="tile">
+      <div class="level-row">
+        <span class="label" id="levelText">Level 1</span>
+        <span class="xp-text" id="xpText">0/100 XP</span>
+      </div>
+      <div class="xp-bar" id="xpBar" role="progressbar" aria-label="XP to next level" aria-valuemin="0" aria-valuemax="100">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+      <div class="freezes" id="freezeText">🧊 FREEZES: 1</div>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="Your gym bro">
+    <p class="bubble" id="bubble" aria-live="polite"></p>
+    <div class="character-area">
+      <div class="character-container" id="container">
+        <svg class="plate" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="disc" cx="100" cy="100" r="99"/>
+          <circle class="groove" cx="100" cy="100" r="78"/>
+          <circle class="groove" cx="100" cy="100" r="72"/>
+          <g id="segments"></g>
+        </svg>
+        <div class="aura"></div>
+        <div class="shadow"></div>
+        <div class="swap" id="swap">
+          <div class="rig">
+            <img id="character" src="neutral.png" alt="Gym Bro Chicken">
+            <svg viewBox="0 0 1932 1932" aria-hidden="true">
+              <use href="#art-chain" id="wornChain" display="none"/>
+              <use href="#art-crown" id="wornCrown" display="none"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="icon-btn" id="soundBtn" aria-label="Sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
+        <path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>
+        <path class="slash" d="M17 9.5l5 5M22 9.5l-5 5"/>
+      </svg>
+    </button>
+  </section>
+
+  <div class="gains">
+    <span class="label" id="gainsText">Today's gains: 0/3 done</span>
+    <span class="reset-info">Resets at midnight</span>
+    <div class="toast" id="toast" role="status"><span id="toastText"></span><button id="undoBtn" hidden>Undo</button></div>
+  </div>
+
+  <section class="tasks" id="tasks" aria-label="Today's tasks"></section>
+
+  <footer class="actions">
+    <button class="btn end" id="endDayBtn">Simulate Tomorrow / End Day</button>
+    <button class="btn shop" id="shopBtn">Gains Shop</button>
+    <button class="share-link" id="shareBtn" aria-label="Share progress">📸<span class="text"> SHARE PROGRESS</span></button>
+  </footer>
+</main>
+
+<dialog id="shop" aria-labelledby="shopTitle">
+  <div class="shop-head">
+    <h2 id="shopTitle">Gains Shop</h2>
+    <button class="close" id="closeShop" aria-label="Close shop">✕</button>
+  </div>
+  <p class="shop-note">Paid for in streak days, not money. Once unlocked, it's yours for good.</p>
+  <ul class="rewards" id="rewards"></ul>
+  <button class="reset" id="resetBtn">Reset all progress</button>
+</dialog>
+
+<dialog id="shareModal" aria-labelledby="shareTitle">
+  <div class="shop-head">
+    <h2 id="shareTitle">Show your gains</h2>
+    <button class="close" id="closeShare" aria-label="Close share card">✕</button>
+  </div>
+  <div class="card-preview" id="cardPreview"></div>
+  <p class="card-error" id="cardError" role="alert" hidden></p>
+  <div class="card-actions">
+    <button class="btn plain" id="downloadBtn">DOWNLOAD PNG</button>
+    <button class="btn go" id="nativeShareBtn">SHARE</button>
+  </div>
+</dialog>
+<canvas id="cardCanvas" width="1080" height="1920" hidden></canvas>
+
+<div class="level-up" id="levelUp" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== Config ==================== */
+  const XP_PER_TASK = 25;
+  const XP_PER_LEVEL = 100;
+  const BEAST_STREAK = 5;
+  const FREEZE_EVERY = 7;      // streak days needed for one more freeze
+  const FROZEN_LINE = 'Rest day saved! Streak frozen. Back to work tomorrow!';
+  const STORAGE_KEY = 'gym-bro-chicken';
+
+  // Visit counter: create a free site on goatcounter.com and put its code here,
+  // e.g. 'gymbro' for gymbro.goatcounter.com. Empty = nothing is counted or sent.
+  const GOATCOUNTER = '';
+
+  // Open the page with ?test=1 to get the "Simulate Tomorrow / End Day" button
+  const TEST_MODE = new URLSearchParams(location.search).has('test');
+
+  // crown / chain: where the accessory sits on this pose [x, y, rotation, scale]
+  const MOODS = {
+    neutral: {
+      src: 'neutral.png',
+      line: "Hey bro! Ready to crush today's goals?",
+      crown: [1015, 345, 4, 1], chain: [975, 1015, 2, 1]
+    },
+    pumped: {
+      src: 'pumped.png',
+      line: "YES! THAT'S WHAT I'M TALKING ABOUT! GAINS!",
+      crown: [975, 340, 1, 1], chain: [935, 945, 0, 1]
+    },
+    sleepy: {
+      src: 'sleepy.png',
+      line: 'Bruh... did we forget something today? My muscles are shrinking...',
+      crown: [965, 400, -5, 1], chain: [1070, 1075, 1, .95]
+    },
+    beast: {
+      src: 'beast.png',
+      line: 'UNSTOPPABLE! 100% BEAST MODE! KEEP PUSHING!',
+      crown: [975, 275, 3, .72], chain: [1035, 640, 0, .95]
+    }
+  };
+
+  const TASKS = [
+    { id: 'workout', emoji: '🏋️‍♂️', name: 'WORKOUT / ACTIVITY', hint: 'Hit the gym or move' },
+    { id: 'protein', emoji: '🍗', name: 'PROTEIN / MEALS', hint: 'Hit your protein target' },
+    { id: 'water', emoji: '💧', name: 'WATER & RECOVERY', hint: '8+ hrs sleep / stay hydrated' }
+  ];
+
+  const REWARDS = [
+    { id: 'aura', days: 3, name: 'Neon Aura', art: '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="15" fill="none" stroke="#46dcff" stroke-width="6"/><circle cx="23" cy="23" r="21" fill="none" stroke="#46dcff" stroke-width="2" opacity=".5"/></svg>' },
+    { id: 'chain', days: 5, name: 'Gold Chain', art: '<svg viewBox="-250 -30 500 330"><use href="#art-chain"/></svg>' },
+    { id: 'crown', days: 5, name: 'Champ Crown', art: '<svg viewBox="-250 -285 500 330"><use href="#art-crown"/></svg>' }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  /* ==================== State ==================== */
+  // Local calendar day as a whole number, safe across daylight saving changes
+  const realToday = () => {
+    const d = new Date();
+    return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  };
+
+  const freshState = () => ({
+    streak: 0,
+    best: 0,          // longest streak: decides what is unlocked in the shop
+    bankedXp: 0,      // XP from finished days
+    done: [],         // ids of tasks ticked today
+    missed: false,    // previous day was empty
+    freezes: 1,       // empty days that can be saved
+    frozen: false,    // previous day was empty, but a freeze saved the streak
+    lastSeen: realToday(),
+    firstSeen: realToday(),
+    countedDay: 0,    // last day reported to the visit counter
+    ahead: false,     // today was already closed by hand with the End Day button
+    worn: [],
+    shopNew: false,
+    sound: true
+  });
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === 'object') return { ...freshState(), ...saved };
+    } catch (e) { /* storage blocked or damaged: start fresh */ }
+    return freshState();
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+
+  let state = load();
+  let undoSnapshot = null;
+
+  const totalXp = () => state.bankedXp + state.done.length * XP_PER_TASK;
+  const levelOf = xp => Math.floor(xp / XP_PER_LEVEL) + 1;
+
+  // state.streak holds finished days. Today counts as soon as one task is done.
+  const currentStreak = () => state.streak + (state.done.length ? 1 : 0);
+
+  function currentMood() {
+    if (currentStreak() >= BEAST_STREAK) return 'beast';
+    if (state.done.length) return 'pumped';
+    return state.missed || state.frozen ? 'sleepy' : 'neutral';
+  }
+
+  // The icy look lasts until the first task of the new day
+  const isFrozenDay = () => state.frozen && !state.done.length;
+
+  /* ==================== Day logic ==================== */
+  // Hands out the rewards reached by the current streak and returns the new ones
+  function unlockRewards() {
+    const bestBefore = state.best;
+    state.best = Math.max(state.best, currentStreak());
+    const unlocked = REWARDS.filter(r => r.days > bestBefore && r.days <= state.best);
+    unlocked.forEach(r => state.worn.push(r.id));
+    if (unlocked.length) state.shopNew = true;
+    return unlocked;
+  }
+
+  // Closes the open day. Returns what happened, so the caller can celebrate it.
+  function closeDay(mayFreeze = true) {
+    const result = { unlocked: [], freezeEarned: false, freezeUsed: false };
+    state.missed = false;
+    state.frozen = false;
+
+    if (state.done.length) {
+      state.streak += 1;
+      state.bankedXp += state.done.length * XP_PER_TASK;
+      if (state.streak % FREEZE_EVERY === 0) {
+        state.freezes += 1;
+        result.freezeEarned = true;
+      }
+    } else if (mayFreeze && state.streak > 0 && state.freezes > 0) {
+      state.freezes -= 1;
+      state.frozen = true;
+      result.freezeUsed = true;
+    } else {
+      state.streak = 0;
+      state.missed = true;
+    }
+    state.done = [];
+
+    result.unlocked = unlockRewards();
+    if (result.freezeEarned) state.shopNew = true;
+    return result;
+  }
+
+  // Real midnight: closes every calendar day that passed since the last visit
+  function syncCalendar() {
+    const today = realToday();
+    let passed = today - state.lastSeen;
+    if (passed === 0) return;
+    state.lastSeen = today;
+    if (passed > 0) {
+      // A day ended early by hand must not be counted a second time at midnight
+      if (state.ahead) { state.ahead = false; passed -= 1; }
+      // Freezes are spent only if there are enough to save the streak across the whole gap
+      const emptyDays = passed - (state.done.length ? 1 : 0);
+      const mayFreeze = emptyDays <= state.freezes;
+      for (let i = 0; i < passed; i++) {
+        closeDay(mayFreeze);
+        if (!state.streak) break;      // nothing left to lose on the remaining days
+      }
+      undoSnapshot = null;
+      hideToast();
+    }
+    save();
+    render();
+  }
+
+  function endDay() {
+    syncCalendar();
+    const snapshot = JSON.stringify(state);
+    const earned = state.done.length * XP_PER_TASK;
+    const lostStreak = state.streak;
+    const { unlocked, freezeEarned, freezeUsed } = closeDay();
+    state.ahead = true;
+    save();
+    render();
+
+    undoSnapshot = snapshot;
+    if (unlocked.length || freezeEarned) {
+      const prizes = [...unlocked.map(r => r.name), ...(freezeEarned ? ['+1 Freeze'] : [])];
+      sfx.fanfare();
+      confetti(110);
+      showToast(`${prizes.join(' and ')} unlocked!`, true);
+    } else if (freezeUsed) {
+      sfx.freeze();
+      showToast(`Freeze used. ${plural(state.streak)} safe!`, true);
+    } else if (earned) {
+      sfx.success();
+      showToast(`Streak ${state.streak}. ${earned} XP banked!`, true);
+    } else {
+      sfx.fail();
+      showToast(lostStreak ? `${plural(lostStreak)} streak lost` : 'Empty day. No gains.', true);
+    }
+  }
+
+  function toggleTask(id) {
+    syncCalendar();
+    const levelBefore = levelOf(totalXp());
+    const wasDone = state.done.includes(id);
+    state.done = wasDone ? state.done.filter(t => t !== id) : [...state.done, id];
+    const unlocked = unlockRewards();
+    undoSnapshot = null;
+    hideToast();
+    save();
+    render();
+
+    if (wasDone) { sfx.click(); return; }
+
+    navigator.vibrate?.(18);
+    const level = levelOf(totalXp());
+    const allDone = state.done.length === TASKS.length;
+    if (unlocked.length) showToast(`${unlocked.map(r => r.name).join(' and ')} unlocked!`, false);
+    if (level > levelBefore) { sfx.fanfare(); showLevelUp(level); }
+    else if (unlocked.length) sfx.fanfare();
+    else if (allDone) sfx.triple();
+    else sfx.success();
+    if (unlocked.length && !allDone) confetti(110);
+    if (allDone) { confetti(170); count('all-3-done'); }
+  }
+
+  /* ==================== Rendering ==================== */
+  const plural = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+
+  TASKS.forEach((task, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'task';
+    btn.dataset.id = task.id;
+    btn.innerHTML = `
+      <span class="emoji" aria-hidden="true">${task.emoji}</span>
+      <span><span class="name">${task.name}</span><span class="hint">${task.hint}</span></span>
+      <span class="xp">+${XP_PER_TASK} XP</span>
+      <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#04240f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
+    btn.addEventListener('click', () => toggleTask(task.id));
+    $('tasks').append(btn);
+
+    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const attrs = { class: 'seg', cx: 100, cy: 100, r: 89, pathLength: 360, 'stroke-dasharray': '106 254', transform: `rotate(${-83 + i * 120} 100 100)` };
+    for (const [k, v] of Object.entries(attrs)) seg.setAttribute(k, v);
+    $('segments').append(seg);
+  });
+
+  function render() {
+    const xp = totalXp();
+    const inLevel = xp % XP_PER_LEVEL;
+    const count = state.done.length;
+
+    $('streakText').innerHTML = `Streak:<br>${plural(currentStreak())}`;
+    $('streakTile').classList.toggle('lit', currentStreak() > 0);
+    $('streakTile').classList.toggle('frozen', isFrozenDay());
+    $('container').classList.toggle('frozen-day', isFrozenDay());
+    $('flame').textContent = isFrozenDay() ? '🧊' : '🔥';
+    $('freezeText').textContent = `🧊 FREEZES: ${state.freezes}`;
+    $('shareBtn').classList.toggle('hot', count === TASKS.length);
+    $('levelText').textContent = `Level ${levelOf(xp)}`;
+    // Three-digit levels need the room on narrow phones
+    $('xpText').textContent = `${inLevel}/${XP_PER_LEVEL}${levelOf(xp) < 100 ? ' XP' : ''}`;
+    $('xpFill').style.transform = `scaleX(${inLevel / XP_PER_LEVEL})`;
+    $('xpBar').setAttribute('aria-valuenow', inLevel);
+    $('gainsText').textContent = `Today's gains: ${count}/${TASKS.length} done`;
+    $('gainsText').classList.toggle('full', count === TASKS.length);
+
+    TASKS.forEach((task, i) => {
+      const done = state.done.includes(task.id);
+      $('tasks').children[i].setAttribute('aria-pressed', done);
+      $('segments').children[i].classList.toggle('on', done);
+    });
+
+    $('soundBtn').setAttribute('aria-pressed', state.sound);
+    $('shopBtn').classList.toggle('new', state.shopNew);
+    renderShop();
+    const mood = currentMood();
+    say(isFrozenDay() ? FROZEN_LINE : MOODS[mood].line);
+    setMood(mood);
+  }
+
+  function say(line) {
+    const bubble = $('bubble');
+    if (bubble.textContent === line) return;
+    bubble.textContent = line;
+    bubble.classList.remove('pop');
+    void bubble.offsetWidth;            // restart the animation
+    bubble.classList.add('pop');
+  }
+
+  let shownMood = null;
+  let swapTimer = 0;
+
+  function setMood(mood) {
+    const first = shownMood === null;
+    if (mood === shownMood) { dress(mood); return; }
+    shownMood = mood;
+
+    const apply = () => {
+      $('character').src = MOODS[mood].src;
+      $('app').dataset.mood = mood;
+      dress(mood);
+    };
+    clearTimeout(swapTimer);
+    if (first) { apply(); return; }
+
+    const swap = $('swap');
+    swap.classList.remove('in');
+    swap.classList.add('out');
+    swapTimer = setTimeout(() => {
+      apply();
+      swap.classList.remove('out');
+      swap.classList.add('in');
+    }, 160);
+  }
+
+  // Puts the worn accessories in the right place for the pose on screen
+  function dress(mood) {
+    if ($('app').dataset.mood !== mood) return;   // mid-swap: apply() will call again
+    $('container').classList.toggle('wear-aura', state.worn.includes('aura'));
+    for (const [id, el] of [['chain', $('wornChain')], ['crown', $('wornCrown')]]) {
+      const [x, y, rot, scale] = MOODS[mood][id];
+      el.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${scale})`);
+      el.setAttribute('display', state.worn.includes(id) ? 'inline' : 'none');
+    }
+  }
+
+  function renderShop() {
+    const toward = currentStreak() % FREEZE_EVERY;
+    const freezeTonight = state.done.length > 0 && toward === 0;      // the 7th day is ticked, the freeze comes when it ends
+    const freezeRow = `<li class="reward freeze">
+        <span class="art" aria-hidden="true">🧊</span>
+        <span><b>FREEZES: ${state.freezes}</b><small>Saves your streak on an empty day, automatically. Next one ${freezeTonight ? 'at midnight' : `in ${plural(FREEZE_EVERY - toward)}`}.</small>
+          <span class="freeze-bar" style="display:block" aria-hidden="true"><i style="width:${(freezeTonight ? 1 : toward / FREEZE_EVERY) * 100}%"></i></span></span>
+        <span class="days">${freezeTonight ? FREEZE_EVERY : toward}/${FREEZE_EVERY}</span></li>`;
+    $('rewards').innerHTML = freezeRow + REWARDS.map(r => {
+      const open = state.best >= r.days;
+      const worn = state.worn.includes(r.id);
+      const action = open
+        ? `<button class="wear" data-id="${r.id}" aria-label="Wear ${r.name}" aria-pressed="${worn}">${worn ? 'Wearing' : 'Wear'}</button>`
+        : `<span class="days">${currentStreak()}/${r.days}</span>`;
+      return `<li class="reward ${open ? '' : 'locked'}">
+        <span class="art" aria-hidden="true">${r.art}</span>
+        <span><b>${r.name}</b><small>${open ? 'Unlocked' : `Reach a ${r.days}-day streak`}</small></span>
+        ${action}</li>`;
+    }).join('');
+  }
+
+  /* ==================== Toast, level-up ==================== */
+  let toastTimer = 0;
+  function showToast(text, withUndo) {
+    $('toastText').textContent = text;
+    $('undoBtn').hidden = !withUndo;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5000);
+  }
+  function hideToast() { $('toast').classList.remove('show'); }
+
+  function showLevelUp(level) {
+    const el = $('levelUp');
+    el.innerHTML = `<div>LEVEL<br>${level}!</div>`;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+
+  /* ==================== Sound (Web Audio) ==================== */
+  const sfx = (() => {
+    let ctx = null;
+
+    function note(freq, start, length, type = 'triangle', volume = .16, slideTo = 0) {
+      const t = ctx.currentTime + start;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + length);
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + length + .03);
+    }
+
+    function play(tune) {
+      if (!state.sound) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        ctx = ctx || new Ctx();
+        // iOS suspends audio after a call or when the app goes to the background
+        if (ctx.state === 'running') tune();
+        else ctx.resume().then(tune, () => {});
+      } catch (e) { /* no audio on this device */ }
+    }
+
+    return {
+      click: () => play(() => note(320, 0, .07, 'square', .05, 210)),
+      success: () => play(() => { note(523, 0, .12); note(784, .08, .22); }),
+      triple: () => play(() => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .075, .26))),
+      fail: () => play(() => { note(233, 0, .28, 'sawtooth', .07, 185); note(175, .26, .5, 'sawtooth', .07, 98); }),
+      freeze: () => play(() => [1568, 1319, 1976, 2637].forEach((f, i) => note(f, i * .09, .5, 'sine', .09))),
+      fanfare: () => play(() => {
+        [[392, 0, .13], [523, .13, .13], [659, .26, .13], [784, .39, .26], [659, .66, .12], [784, .79, .7]]
+          .forEach(([f, s, l]) => { note(f, s, l, 'square', .06); note(f / 2, s, l, 'triangle', .12); });
+        [523, 659, 1047].forEach(f => note(f, .79, .8, 'triangle', .07));
+      })
+    };
+  })();
+
+  /* ==================== Confetti (canvas) ==================== */
+  const confetti = (() => {
+    const canvas = $('confetti');
+    const g = canvas.getContext('2d');
+    const colors = ['#4dff88', '#ffcb3d', '#ff5a4f', '#46dcff', '#fff8e7'];
+    let bits = [];
+    let frame = 0;
+    let last = 0;
+
+    function draw(now) {
+      const dt = Math.min((now - last) / 16.7, 3);
+      last = now;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      bits = bits.filter(b => b.y < innerHeight + 30);
+      for (const b of bits) {
+        b.vy += .24 * dt;
+        b.vx *= Math.pow(.985, dt);
+        b.vy *= Math.pow(.985, dt);
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.spin += b.vs * dt;
+        g.save();
+        g.translate(b.x, b.y);
+        g.rotate(b.spin);
+        g.scale(1, Math.cos(b.spin * 1.7));     // paper flutter
+        g.fillStyle = b.color;
+        g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        g.restore();
+      }
+      if (bits.length) frame = requestAnimationFrame(draw);
+      else { frame = 0; g.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+
+    return amount => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let i = 0; i < amount; i++) {
+        const left = i % 2 === 0;
+        const angle = (left ? -65 : -115) * Math.PI / 180 + (Math.random() - .5) * .9;
+        const speed = (.45 + Math.random() * .75) * Math.sqrt(innerHeight) * .75;
+        bits.push({
+          x: left ? 0 : innerWidth, y: innerHeight * .68,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          w: 6 + Math.random() * 6, h: 9 + Math.random() * 8,
+          spin: Math.random() * 6, vs: (Math.random() - .5) * .3,
+          color: colors[i % colors.length]
+        });
+      }
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); }
+    };
+  })();
+
+  /* ==================== Visit counter ==================== */
+  // Sends anonymous totals only: no cookies, no user id, no training data
+  function count(name, isEvent = true) {
+    if (!GOATCOUNTER || TEST_MODE || location.protocol !== 'https:') return;
+    const query = new URLSearchParams({ p: name, t: 'Gym Bro Chicken', e: isEvent, r: isEvent ? '' : document.referrer, rnd: Date.now() });
+    new Image().src = `https://${GOATCOUNTER}.goatcounter.com/count?${query}`;
+  }
+
+  // Once per calendar day: "day-0" is the first visit, "day-7" means someone came back a week later
+  function countDay() {
+    const today = realToday();
+    if (state.countedDay === today) return;
+    state.countedDay = today;
+    save();
+    count(`day-${Math.max(0, today - state.firstSeen)}`);
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) count('opened-from-home-screen');
+  }
+
+  /* ==================== Share card (1080 x 1920 PNG) ==================== */
+  const shareCard = (() => {
+    const W = 1080;
+    const H = 1920;
+    const canvas = $('cardCanvas');
+    const FONT = getComputedStyle(document.documentElement).getPropertyValue('--display');
+    const FRAME = { neutral: '#ffcb3d', pumped: '#4dff88', sleepy: '#8f9dff', beast: '#ffcb3d' };
+    let file = null;
+    let url = '';
+
+    const loadImage = src => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Image failed to load'));
+      img.src = src;
+    });
+
+    // The same crown and chain artwork as on screen, turned into one image layer
+    function loadAccessories(mood) {
+      const layers = ['chain', 'crown'].filter(id => state.worn.includes(id)).map(id => {
+        const [x, y, rot, scale] = MOODS[mood][id];
+        const art = new XMLSerializer().serializeToString($('art-' + id));
+        return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})">${art}</g>`;
+      });
+      if (!layers.length) return null;
+      // 150 units of margin, so a crown reaching above the picture is not cut off
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1116" height="1116" viewBox="-150 -150 2232 2232">${layers.join('')}</svg>`;
+      return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    }
+
+    function text(g, str, y, size, color, maxWidth = 840) {
+      g.font = `900 ${size}px ${FONT}`;
+      const width = g.measureText(str).width;
+      if (width > maxWidth) g.font = `900 ${Math.floor(size * maxWidth / width)}px ${FONT}`;
+      g.fillStyle = color;
+      g.fillText(str, W / 2, y);
+    }
+
+    function pill(g, x, y, w, h) {
+      const r = Math.min(w, h) / 2;
+      g.beginPath();
+      g.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5);
+      g.arc(x + w - r, y + r, r, Math.PI * 1.5, Math.PI / 2);
+      g.closePath();
+    }
+
+    function neon(g, color, blur, paint) {
+      g.save();
+      g.shadowColor = color;
+      g.shadowBlur = blur;
+      paint();
+      g.restore();
+    }
+
+    function background(g, accent) {
+      const base = g.createLinearGradient(0, 0, W * .4, H);
+      base.addColorStop(0, '#2a1a45');
+      base.addColorStop(.45, '#140d1d');
+      base.addColorStop(1, '#0b0710');
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+
+      const glow = g.createRadialGradient(W / 2, 905, 60, W / 2, 905, 640);
+      glow.addColorStop(0, accent + '66');
+      glow.addColorStop(1, accent + '00');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, W, H);
+
+      // Neon frame
+      const m = 40;
+      const r = 70;
+      g.beginPath();
+      g.moveTo(m + r, m);
+      g.arcTo(W - m, m, W - m, H - m, r);
+      g.arcTo(W - m, H - m, m, H - m, r);
+      g.arcTo(m, H - m, m, m, r);
+      g.arcTo(m, m, W - m, m, r);
+      g.closePath();
+      g.lineWidth = 9;
+      g.strokeStyle = accent;
+      neon(g, accent, 46, () => { g.stroke(); g.stroke(); });
+      g.lineWidth = 3;
+      g.strokeStyle = '#ffffffb0';
+      g.stroke();
+    }
+
+    function plate(g, cx, cy, radius) {
+      g.beginPath();
+      g.arc(cx, cy, radius, 0, Math.PI * 2);
+      g.fillStyle = '#17111ecc';
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = '#372c45';
+      g.stroke();
+      g.lineCap = 'round';
+      TASKS.forEach((task, i) => {
+        const done = state.done.includes(task.id);
+        const from = (-83 + i * 120) * Math.PI / 180;
+        g.beginPath();
+        g.arc(cx, cy, radius * .9, from, from + 106 * Math.PI / 180);
+        g.lineWidth = 26;
+        g.strokeStyle = done ? '#4dff88' : '#33283f';
+        neon(g, '#4dff88', done ? 34 : 0, () => g.stroke());
+      });
+    }
+
+    async function draw() {
+      const mood = currentMood();
+      const accent = isFrozenDay() ? '#46dcff' : FRAME[mood];
+      const count = state.done.length;
+      const [chicken, accessories] = await Promise.all([loadImage(MOODS[mood].src), loadAccessories(mood)]);
+
+      const g = canvas.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.textAlign = 'center';
+      g.textBaseline = 'alphabetic';
+      background(g, accent);
+
+      text(g, 'STREAK:', 270, 92, '#fff8e7');
+      neon(g, accent, 40, () => text(g, `${plural(currentStreak()).toUpperCase()} 🔥`, 470, 210, '#fff8e7'));
+
+      const size = 780;
+      const x = (W - size) / 2;
+      const y = 525;
+      plate(g, W / 2, y + size / 2, size * .485);
+      if (state.worn.includes('aura')) neon(g, '#46dcff', 60, () => { g.drawImage(chicken, x, y, size, size); g.drawImage(chicken, x, y, size, size); });
+      g.drawImage(chicken, x, y, size, size);
+      if (accessories) {
+        const unit = size / 1932;
+        g.drawImage(accessories, x - 150 * unit, y - 150 * unit, 2232 * unit, 2232 * unit);
+      }
+
+      text(g, `LEVEL ${levelOf(totalXp())}`, 1428, 118, '#46dcff');
+      text(g, `TODAY'S GAINS: ${count}/${TASKS.length} DONE`, 1520, 60, count === TASKS.length ? '#4dff88' : '#fff8e7', 800);
+
+      const gap = 18;
+      const w = (800 - gap * (TASKS.length - 1)) / TASKS.length;
+      TASKS.forEach((task, i) => {
+        const on = i < count;
+        pill(g, 140 + i * (w + gap), 1556, w, 38);
+        g.fillStyle = on ? '#4dff88' : '#33283f';
+        neon(g, '#4dff88', on ? 26 : 0, () => g.fill());
+      });
+
+      // The address people can type in: taken from wherever the app is hosted
+      const online = /^https?:$/.test(location.protocol);
+      text(g, 'GYM BRO CHICKEN', online ? 1706 : 1742, 66, '#ffcb3d', 800);
+      if (online) {
+        const address = (location.host + location.pathname).replace(/^www\./, '').replace(/(index(\.html)?)?$/, '').replace(/\/$/, '');
+        text(g, address, 1784, 50, '#fff8e7', 800);
+      }
+    }
+
+    const setReady = ready => { $('downloadBtn').disabled = $('nativeShareBtn').disabled = !ready; };
+
+    async function open() {
+      const preview = $('cardPreview');
+      file = null;
+      setReady(false);
+      $('cardError').hidden = true;
+      preview.textContent = 'Flexing...';
+      $('shareModal').showModal();
+      try {
+        await draw();
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('No image'))), 'image/png'));
+        file = new File([blob], 'gym-bro-streak.png', { type: 'image/png' });
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(file);
+        const img = new Image();
+        img.alt = `Share card: streak ${plural(currentStreak())}, level ${levelOf(totalXp())}`;
+        img.src = url;
+        preview.replaceChildren(img);
+        setReady(true);
+      } catch (e) {
+        // Browsers do not let a page opened straight from disk (file://) export pictures
+        preview.textContent = '';
+        $('cardError').textContent = location.protocol === 'file:'
+          ? 'The card can be saved only when the app runs from a web address, not from a file.'
+          : 'The card could not be created. Close this window and try again.';
+        $('cardError').hidden = false;
+      }
+    }
+
+    function download() {
+      if (!file) return;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }
+
+    async function share() {
+      if (!file) return;
+      const data = { files: [file] };
+      if (!navigator.share || !navigator.canShare?.(data)) { download(); return; }
+      try { await navigator.share(data); }
+      catch (e) { if (e.name !== 'AbortError') download(); }     // AbortError: the user closed the share sheet
+    }
+
+    return { open, download, share };
+  })();
+
+  /* ==================== Events ==================== */
+  $('endDayBtn').addEventListener('click', endDay);
+
+  $('undoBtn').addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    // Keep the current sound choice; everything else goes back
+    state = { ...JSON.parse(undoSnapshot), sound: state.sound };
+    undoSnapshot = null;
+    hideToast();
+    sfx.click();
+    save();
+    render();
+  });
+
+  $('soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound;
+    save();
+    render();
+    sfx.click();
+  });
+
+  const shop = $('shop');
+  $('shopBtn').addEventListener('click', () => {
+    sfx.click();
+    state.shopNew = false;
+    save();
+    render();
+    hideToast();
+    shop.showModal();
+  });
+  $('closeShop').addEventListener('click', () => { sfx.click(); shop.close(); });
+  const shareModal = $('shareModal');
+  // A tap above a sheet closes it
+  [shop, shareModal].forEach(sheet => sheet.addEventListener('click', e => {
+    if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) sheet.close();
+  }));
+  shop.addEventListener('close', disarmReset);
+
+  $('shareBtn').addEventListener('click', () => { sfx.click(); hideToast(); shareCard.open(); count('share-card-opened'); });
+  $('closeShare').addEventListener('click', () => { sfx.click(); shareModal.close(); });
+  $('downloadBtn').addEventListener('click', shareCard.download);
+  $('nativeShareBtn').addEventListener('click', shareCard.share);
+
+  $('rewards').addEventListener('click', e => {
+    const id = e.target.closest('.wear')?.dataset.id;
+    if (!id) return;
+    state.worn = state.worn.includes(id) ? state.worn.filter(w => w !== id) : [...state.worn, id];
+    sfx.click();
+    save();
+    render();
+    $('rewards').querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+  });
+
+  function disarmReset() {
+    $('resetBtn').classList.remove('armed');
+    $('resetBtn').textContent = 'Reset all progress';
+  }
+  $('resetBtn').addEventListener('click', () => {
+    const btn = $('resetBtn');
+    if (!btn.classList.contains('armed')) {
+      btn.classList.add('armed');
+      btn.textContent = 'Tap again to erase everything';
+      return;
+    }
+    state = { ...freshState(), sound: state.sound, firstSeen: state.firstSeen, countedDay: state.countedDay };
+    undoSnapshot = null;
+    save();
+    render();
+    shop.close();
+  });
+
+  // Day change while the app is open or when it returns from the background
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncCalendar(); countDay(); } });
+  setInterval(syncCalendar, 30000);
+
+  /* ==================== PWA ==================== */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* app still works online */ });
+  }
+
+  /* ==================== Start ==================== */
+  Object.values(MOODS).forEach(m => { new Image().src = m.src; });   // preload, so swaps never flash
+  $('app').classList.toggle('testing', TEST_MODE);
+  syncCalendar();
+  save();
+  render();
+  count('/', false);
+  countDay();
+})();
+</script>
+</body>
+</html>

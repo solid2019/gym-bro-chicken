@@ -1,0 +1,18 @@
+{
+  "name": "Gym Bro Chicken",
+  "short_name": "Gym Bro",
+  "description": "Your pocket gym bro. Three habits a day, one very motivated chicken.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0b14",
+  "theme_color": "#0f0b14",
+  "categories": ["fitness", "health", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
