@@ -1111,7 +1111,9 @@
   // Sends anonymous totals only: no cookies, no user id, no training data
   function count(name, isEvent = true) {
     if (!GOATCOUNTER || TEST_MODE || location.protocol !== 'https:') return;
-    const query = new URLSearchParams({ p: name, t: 'Gym Bro Chicken', e: isEvent, r: isEvent ? '' : document.referrer, rnd: Date.now() });
+    // Links such as ?ref=tiktok name the source, because in-app browsers often hide it
+    const source = new URLSearchParams(location.search).get('ref') || document.referrer;
+    const query = new URLSearchParams({ p: name, t: 'Gym Bro Chicken', e: isEvent, r: isEvent ? '' : source, rnd: Date.now() });
     new Image().src = `https://${GOATCOUNTER}.goatcounter.com/count?${query}`;
   }
 
