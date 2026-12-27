@@ -168,7 +168,7 @@ benchtri: ['Bench Triceps Press', 'none', ['arms'], ['core', 'chest'], 'benchtri
   const loadCoach = () => coachReady ||= new Promise(done => {
     const s = document.createElement('script');
     s.src = 'coach.js';
-    s.onload = () => { coach = window.GymCoach?.ok() ? window.GymCoach : null; done(coach); };
+    s.onload = () => { coach = window.GymCoach || null; done(coach); };
     s.onerror = () => { coachReady = null; s.remove(); done(null); };      // offline once: try again next time
     document.head.append(s);
   });
@@ -223,6 +223,10 @@ benchtri: ['Bench Triceps Press', 'none', ['arms'], ['core', 'chest'], 'benchtri
   .stagebox { position: relative; height: min(46dvh, 100vw); min-height: 230px; background: radial-gradient(circle at 50% 40%, #56418a, #241b36 78%); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
   .stagebox .coach { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
   .stagebox.photo { height: auto; }
+  .flat { width: 100%; height: 100%; background-size: 800% 100%; background-repeat: no-repeat; }
+  .stagebox .flat { left: 50%; right: auto; width: auto; aspect-ratio: 1; transform: translateX(-50%); }
+  .pic .flat { width: 92px; margin: 0 auto; }
+  .flatmode [data-go="turn"] { display: none; }
   .stagebox p { position: absolute; margin: 0; pointer-events: none; }
   .cue { top: 9px; left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 800; font-size: 23px; color: var(--yolk); text-shadow: 0 2px 5px #000, 0 0 2px #000; }
   .none .cue { top: 40%; padding: 0 24px; font-size: 18px; } .none .cams { display: none; }
@@ -279,8 +283,8 @@ benchtri: ['Bench Triceps Press', 'none', ['arms'], ['core', 'chest'], 'benchtri
     const box = dlg.querySelector('.stagebox');
     await loadCoach();
     if (!box.isConnected) return;
-    box.classList.add('ready');
-    if (!coach) { box.classList.add('none'); box.querySelector('.cue').textContent = 'No 3D on this phone. Follow the steps in HOW TO.'; return; }
+    if (!coach) { box.classList.add('none'); box.querySelector('.cue').textContent = 'Could not load the moves. Check your connection.'; return; }
+    box.classList.toggle('flatmode', !coach.has3D());
     const cue = box.querySelector('.cue'), reps = box.querySelector('.reps');
     let counting = false;
     const sides = e.side ? 2 : 1;
@@ -322,7 +326,9 @@ benchtri: ['Bench Triceps Press', 'none', ['arms'], ['core', 'chest'], 'benchtri
     await loadCoach();
     for (const box of boxes) {
       if (!box.isConnected) return;
-      if (coach) box.innerHTML = `<img alt="" src="${coach.thumb(model(plan[box.dataset.pic]))}">`;
+      if (!coach) return;
+      const e = model(plan[box.dataset.pic]);
+      box.innerHTML = coach.has3D() ? `<img alt="" src="${coach.thumb(e)}">` : `<div class="flat" style="background-image:url(${coach.sprite(e)});background-position-x:71.43%"></div>`;
       await new Promise(r => setTimeout(r));                 // keeps the screen responsive
     }
   }
