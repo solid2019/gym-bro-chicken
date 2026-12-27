@@ -207,7 +207,8 @@
   .swap.in { animation: enter .5s var(--spring); }
 
   .rig { position: absolute; inset: 0; transform-origin: 50% 94%; will-change: transform; }
-  .rig img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; pointer-events: none; }
+  .rig { transition: scale .7s var(--spring); }     /* the chicken grows with the streak */
+  .rig img { position: relative; width: 100%; height: 100%; display: block; -webkit-user-drag: none; pointer-events: none; }
   .rig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
   [data-mood="neutral"] .rig { animation: breathe 2.8s ease-in-out infinite; }
@@ -493,6 +494,22 @@
   .arena .task:not([aria-pressed="true"]), .arena .tile { background: rgba(36, 24, 4, .9); }
   .arena .gains { text-shadow: 0 1px 3px #000; }
 
+  .preview-chip { position: absolute; left: 0; bottom: 0; z-index: 2; padding: 8px 12px; border-radius: 14px; background: var(--yolk); color: #2a1a00; font-family: var(--display); font-weight: 800; font-size: 14px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .preview-chip[hidden] { display: none; }
+
+  /* ---------- Nudge: home screen tip and Pro offers ---------- */
+  #nudge { text-align: center; border-color: #8a6415; background: linear-gradient(#33230a, var(--panel) 230px); }
+  #nudge img { width: 108px; height: 108px; border-radius: 28px; }
+  #nudge h2 { margin-top: 8px; font-family: var(--display); font-weight: 900; font-size: clamp(22px, 6.6vw, 29px); line-height: 1.1; color: var(--yolk); text-wrap: balance; }
+  #nudge p { margin: 8px auto 0; max-width: 360px; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+  .steps { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: step; text-align: left; }
+  .steps:empty { display: none; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: var(--bg); font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--yolk); color: #2a1a00; font-family: var(--display); font-weight: 900; }
+  #nudge .btn { margin-top: 16px; }
+  .quiet { display: block; width: 100%; min-height: 46px; margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .btn.try { display: block; width: 100%; margin-top: 9px; background: none; border: 1.5px solid var(--yolk); color: var(--yolk); }
+
   /* ---------- Overlays ---------- */
   #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 
@@ -661,6 +678,30 @@
       <circle cx="0" cy="205" r="46" stroke="#f09a1f" stroke-width="8"/>
       <path d="M-25 205H25M-25 187V223M25 187V223" stroke="#5a2f12" stroke-width="14"/>
     </g>
+    <g id="art-shades" stroke="#5a2f12" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="none" stroke-width="44" d="M-285 -44 L-330 -62 M285 -44 L330 -62"/>
+      <path fill="none" stroke="#ffcb3d" stroke-width="20" d="M-285 -44 L-330 -62 M285 -44 L330 -62"/>
+      <path fill="#ffcb3d" d="M-300 -86 H300 L286 30 Q268 112 170 112 Q74 112 48 14 Q0 -22 -48 14 Q-74 112 -170 112 Q-268 112 -286 30Z"/>
+      <path fill="#2b1605" stroke="none" d="M-268 -52 H-60 Q-70 82 -170 82 Q-256 82 -268 -52Z M268 -52 H60 Q70 82 170 82 Q256 82 268 -52Z"/>
+      <path fill="none" stroke="#ffe9a3" stroke-width="18" d="M-222 -20 L-186 34 M-176 -20 L-156 10 M118 -20 L154 34 M164 -20 L184 10"/>
+    </g>
+    <g id="art-wings" stroke="#5a2f12" stroke-width="16" stroke-linejoin="round">
+      <g>
+        <path fill="#e08a00" d="M120 260 Q420 330 640 90 Q520 90 470 60 Q680 -20 770 -220 Q650 -160 560 -170 Q760 -320 800 -560 Q560 -500 400 -330 Q230 -150 120 -40Z"/>
+        <path fill="#ffcb3d" d="M120 150 Q330 190 500 30 Q400 30 360 0 Q560 -110 620 -270 Q510 -230 440 -240 Q620 -370 700 -500 Q500 -450 360 -300 Q220 -150 120 -60Z"/>
+        <path fill="#fff0a8" d="M120 50 Q250 60 350 -60 Q290 -60 260 -80 Q400 -180 450 -290 Q300 -240 220 -140 Q160 -70 120 -50Z"/>
+      </g>
+      <g transform="scale(-1 1)">
+        <path fill="#e08a00" d="M120 260 Q420 330 640 90 Q520 90 470 60 Q680 -20 770 -220 Q650 -160 560 -170 Q760 -320 800 -560 Q560 -500 400 -330 Q230 -150 120 -40Z"/>
+        <path fill="#ffcb3d" d="M120 150 Q330 190 500 30 Q400 30 360 0 Q560 -110 620 -270 Q510 -230 440 -240 Q620 -370 700 -500 Q500 -450 360 -300 Q220 -150 120 -60Z"/>
+        <path fill="#fff0a8" d="M120 50 Q250 60 350 -60 Q290 -60 260 -80 Q400 -180 450 -290 Q300 -240 220 -140 Q160 -70 120 -50Z"/>
+      </g>
+    </g>
+    <g id="art-cape" stroke="#5a2f12" stroke-width="16" stroke-linejoin="round">
+      <path fill="#d98200" d="M-280 -40 Q0 -90 280 -40 Q400 250 590 600 Q500 580 430 640 Q330 590 230 660 Q120 610 0 670 Q-120 610 -230 660 Q-330 590 -430 640 Q-500 580 -590 600 Q-400 250 -280 -40Z"/>
+      <path fill="none" stroke="#a85f00" stroke-width="22" stroke-linecap="round" d="M-300 160 Q-370 380 -430 540 M300 160 Q370 380 430 540 M-190 200 Q-220 400 -236 560 M190 200 Q220 400 236 560"/>
+      <path fill="#fff0a8" d="M-590 600 Q-500 580 -430 640 Q-330 590 -230 660 Q-120 610 0 670 Q120 610 230 660 Q330 590 430 640 Q500 580 590 600 L560 536 Q490 520 424 574 Q330 530 226 594 Q120 550 0 604 Q-120 550 -226 594 Q-330 530 -424 574 Q-490 520 -560 536Z"/>
+    </g>
   </defs>
 </svg>
 
@@ -700,16 +741,22 @@
         <div class="aura"></div>
         <div class="shadow"></div>
         <div class="swap" id="swap">
-          <div class="rig">
+          <div class="rig" id="rig">
+            <svg viewBox="0 0 1932 1932" aria-hidden="true">
+              <use href="#art-cape" data-gear="cape" display="none"/>
+              <use href="#art-wings" data-gear="wings" display="none"/>
+            </svg>
             <img id="character" src="neutral.png" alt="Gym Bro Chicken">
             <svg viewBox="0 0 1932 1932" aria-hidden="true">
-              <use href="#art-chain" id="wornChain" display="none"/>
-              <use href="#art-crown" id="wornCrown" display="none"/>
+              <use href="#art-chain" data-gear="chain" display="none"/>
+              <use href="#art-shades" data-gear="shades" display="none"/>
+              <use href="#art-crown" data-gear="crown" display="none"/>
             </svg>
           </div>
         </div>
       </div>
     </div>
+    <p class="preview-chip" id="previewChip" role="status" hidden></p>
     <button class="icon-btn" id="soundBtn" aria-label="Sound" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
@@ -763,12 +810,14 @@
     <button class="close" id="closePro" aria-label="Close Pro">✕</button>
   </div>
   <ul class="perks">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3 golden outfits: Wings, Cape and Shades</span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Up to 6 daily goals, name them your way</span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Exclusive Golden Arena background &amp; Pro badges</span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>+2 extra Streak Freezes immediately</span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Support indie development &amp; get all future updates</span></li>
   </ul>
   <a class="btn buy" id="proBuy" target="_blank" rel="noopener">UNLOCK FOR $4.99 (ONE-TIME)</a>
+  <button class="btn try" id="tryBtn">TRY IT FREE FOR 10 SECONDS</button>
   <p class="pro-note" id="proNote" role="status" hidden>Checkout opens soon. Check back in a bit, bro!</p>
   <hr class="divider">
   <form id="proForm" novalidate>
@@ -793,6 +842,14 @@
   </form>
   <p class="pro-note">Keep your Pro Code. You will need it on a new phone or after a full reset.</p>
 </dialog>
+<dialog id="nudge" aria-labelledby="nudgeTitle">
+  <img id="nudgeImg" alt="">
+  <h2 id="nudgeTitle"></h2>
+  <p id="nudgeText"></p>
+  <ol class="steps" id="nudgeSteps"></ol>
+  <button class="btn buy" id="nudgeYes"></button>
+  <button class="quiet" id="nudgeNo"></button>
+</dialog>
 <canvas id="cardCanvas" width="1080" height="1920" hidden></canvas>
 
 <div class="level-up" id="levelUp" aria-hidden="true"></div>
@@ -812,6 +869,8 @@
   const VALID_PRO_CODES = ["GYMBRO-FOUNDER", "CHICKEN-PRO-2026"];
 
   /* ==================== Config ==================== */
+  const PREVIEW_SECONDS = 10;  // free look at the Golden Arena
+  const GROWTH = [.78, .87, .91, .95, .98, 1];   // chicken size by streak day
   const PRO_FREEZES = 2;       // one-time gift for unlocking Pro
   const CUSTOM_GOALS = 3;      // own goals on top of the 3 basic ones
   const GOAL_LENGTH = 24;
@@ -829,27 +888,27 @@
   // Open the page with ?test=1 to get the "Simulate Tomorrow / End Day" button
   const TEST_MODE = new URLSearchParams(location.search).has('test');
 
-  // crown / chain: where the accessory sits on this pose [x, y, rotation, scale]
+  // Where each piece of gear sits on this pose: [x, y, rotation, scale]
   const MOODS = {
     neutral: {
       src: 'neutral.png',
       line: "Hey bro! Ready to crush today's goals?",
-      crown: [1015, 345, 4, 1], chain: [975, 1015, 2, 1]
+      crown: [1015, 345, 4, 1], chain: [975, 1015, 2, 1], shades: [940, 712, 3, 1], wings: [945, 1130, 0, 1], cape: [945, 1010, 0, 1]
     },
     pumped: {
       src: 'pumped.png',
       line: "YES! THAT'S WHAT I'M TALKING ABOUT! GAINS!",
-      crown: [975, 340, 1, 1], chain: [935, 945, 0, 1]
+      crown: [975, 340, 1, 1], chain: [935, 945, 0, 1], shades: [925, 640, 1, .86], wings: [925, 1130, 0, 1], cape: [925, 980, 0, .95]
     },
     sleepy: {
       src: 'sleepy.png',
       line: 'Bruh... did we forget something today? My muscles are shrinking...',
-      crown: [965, 400, -5, 1], chain: [1070, 1075, 1, .95]
+      crown: [965, 400, -5, 1], chain: [1070, 1075, 1, .95], shades: [1092, 800, 0, 1], wings: [960, 1090, 0, .98], cape: [960, 1090, 0, .98]
     },
     beast: {
       src: 'beast.png',
       line: 'UNSTOPPABLE! 100% BEAST MODE! KEEP PUSHING!',
-      crown: [975, 275, 3, .72], chain: [1035, 640, 0, .95]
+      crown: [975, 275, 3, .72], chain: [1035, 640, 0, .95], shades: [1056, 386, 1, .42], wings: [1000, 800, 0, 1.05], cape: [1000, 690, 0, 1.32]
     }
   };
 
@@ -867,6 +926,16 @@
     { id: 'chain', days: 5, name: 'Gold Chain', art: '<svg viewBox="-250 -30 500 330"><use href="#art-chain"/></svg>' },
     { id: 'crown', days: 5, name: 'Champ Crown', art: '<svg viewBox="-250 -285 500 330"><use href="#art-crown"/></svg>' }
   ];
+
+  // Pro only. They sit on the chicken like the shop gear; wings and cape go behind it
+  const OUTFITS = [
+    { id: 'wings', name: 'Golden Wings', art: '<svg viewBox="-830 -590 1660 910"><use href="#art-wings"/></svg>' },
+    { id: 'cape', name: 'Golden Cape', art: '<svg viewBox="-610 -90 1220 780"><use href="#art-cape"/></svg>' },
+    { id: 'shades', name: 'Golden Shades', art: '<svg viewBox="-350 -110 700 240"><use href="#art-shades"/></svg>' }
+  ];
+  const PRO_LOOK = ['wings', 'shades'];     // worn in the free preview and right after unlocking
+  const BACK_GEAR = ['cape', 'wings'];
+  const FRONT_GEAR = ['chain', 'shades', 'crown'];
 
   const $ = id => document.getElementById(id);
 
@@ -894,6 +963,7 @@
     arena: false,     // Golden Arena background is on
     goalNames: {},    // Pro: own names by task id; custom goals are custom1 to custom3
     shopNew: false,
+    nudges: { last: 0, streak3: 0, allDone: 0, risk: 0, install: 0, installs: 0 },   // days when each tip was shown
     sound: true
   });
 
@@ -930,6 +1000,7 @@
   let tasks = goalList();
   state.done = state.done.filter(id => tasks.some(task => task.id === id));
   let undoSnapshot = null;
+  let previewLeft = 0;       // seconds left in the free Golden Arena look, never saved
 
   const totalXp = () => state.bankedXp + state.done.length * XP_PER_TASK;
   const levelOf = xp => Math.floor(xp / XP_PER_LEVEL) + 1;
@@ -1040,6 +1111,7 @@
     syncCalendar();
     const levelBefore = levelOf(totalXp());
     const wasDone = state.done.includes(id);
+    const firstEver = !wasDone && !state.best && !totalXp();
     state.done = wasDone ? state.done.filter(t => t !== id) : [...state.done, id];
     const unlocked = unlockRewards();
     undoSnapshot = null;
@@ -1047,13 +1119,16 @@
     save();
     render();
 
+    clearTimeout(nudgeTimer);
     if (wasDone) { sfx.click(); return; }
+    queueNudge(true, 2800);
 
     navigator.vibrate?.(18);
     const level = levelOf(totalXp());
     const allDone = state.done.length === tasks.length;
     if (unlocked.length) showToast(`${unlocked.map(r => r.name).join(' and ')} unlocked!`, false);
-    if (level > levelBefore) { sfx.fanfare(); showLevelUp(level); }
+    if (firstEver) { sfx.fanfare(); showBanner('I<br>GREW!'); confetti(110); count('first-task'); }
+    else if (level > levelBefore) { sfx.fanfare(); showLevelUp(level); }
     else if (unlocked.length) sfx.fanfare();
     else if (allDone) sfx.triple();
     else sfx.success();
@@ -1062,7 +1137,11 @@
   }
 
   /* ==================== Rendering ==================== */
-  const arenaOn = () => state.isPro && state.arena;
+  const ownArena = () => state.isPro && state.arena;
+  const arenaOn = () => previewLeft > 0 || ownArena();
+  const proGear = id => OUTFITS.some(o => o.id === id);
+  // What the chicken has on: Pro outfits need Pro, the preview adds them for a moment
+  const wearing = id => (previewLeft > 0 && PRO_LOOK.includes(id)) || (state.worn.includes(id) && (state.isPro || !proGear(id)));
   const plural = n => `${n} ${n === 1 ? 'day' : 'days'}`;
 
   function buildTasks() {
@@ -1130,8 +1209,16 @@
     $('shopBtn').classList.toggle('new', state.shopNew);
     renderShop();
     const mood = currentMood();
-    say(isFrozenDay() ? FROZEN_LINE : MOODS[mood].line);
+    say(lineFor(mood));
+    $('rig').style.scale = GROWTH[Math.min(currentStreak(), GROWTH.length - 1)];
     setMood(mood);
+  }
+
+  function lineFor(mood) {
+    if (isFrozenDay()) return FROZEN_LINE;
+    if (state.done.length === tasks.length) return "ALL DONE! Come back tomorrow, I'll be even BIGGER!";
+    if (state.done.length && currentStreak() === 1) return "I just GREW! Come back tomorrow, I'll be bigger!";
+    return MOODS[mood].line;
   }
 
   function say(line) {
@@ -1173,10 +1260,11 @@
   function dress(mood) {
     if ($('app').dataset.mood !== mood) return;   // mid-swap: apply() will call again
     $('container').classList.toggle('wear-aura', state.worn.includes('aura'));
-    for (const [id, el] of [['chain', $('wornChain')], ['crown', $('wornCrown')]]) {
+    for (const el of document.querySelectorAll('[data-gear]')) {
+      const id = el.dataset.gear;
       const [x, y, rot, scale] = MOODS[mood][id];
       el.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${scale})`);
-      el.setAttribute('display', state.worn.includes(id) ? 'inline' : 'none');
+      el.setAttribute('display', wearing(id) ? 'inline' : 'none');
     }
   }
 
@@ -1193,26 +1281,36 @@
         <span class="art" aria-hidden="true"></span>
         <span><b>Background</b><small>${state.isPro ? 'Shows on your share card too' : 'Golden Arena comes with Pro'}</small></span>
         <span class="switch" role="group" aria-label="Background">
-          <button data-act="dark" aria-pressed="${!arenaOn()}">Dark</button>
-          <button class="gold" data-act="gold" aria-pressed="${arenaOn()}">${star}Golden Arena</button></span></li>
+          <button data-act="dark" aria-pressed="${!ownArena()}">Dark</button>
+          <button class="gold" data-act="gold" aria-pressed="${ownArena()}">${star}Golden Arena</button></span></li>
       <li class="reward">
         <span class="art" style="font-size:30px" aria-hidden="true">🎯</span>
         <span><b>Your own goals</b><small>${state.isPro ? `${tasks.length} of ${BASE_TASKS.length + CUSTOM_GOALS} goals a day` : `Rename goals, add up to ${CUSTOM_GOALS} more`}</small></span>
         <button class="wear ${state.isPro ? '' : 'gold'}" data-act="goals">${state.isPro ? 'Edit' : '⭐ PRO'}</button></li>`;
-    $('rewards').innerHTML = freezeRow + proRows + REWARDS.map(r => {
+    const wearBtn = (item, worn) => `<button class="wear" data-id="${item.id}" aria-label="Wear ${item.name}" aria-pressed="${worn}">${worn ? 'Wearing' : 'Wear'}</button>`;
+    const outfitRows = OUTFITS.map(o => `<li class="reward">
+        <span class="art" aria-hidden="true">${o.art}</span>
+        <span><b>${o.name}</b><small>${state.isPro ? 'Unlocked with Pro' : 'Golden outfit'}</small></span>
+        ${state.isPro ? wearBtn(o, state.worn.includes(o.id)) : `<button class="wear gold" data-act="pro" aria-label="${o.name}, comes with Pro">⭐ PRO</button>`}</li>`).join('');
+    const installRow = standalone() ? '' : `<li class="reward">
+        <span class="art" style="font-size:30px" aria-hidden="true">📲</span>
+        <span><b>Home screen icon</b><small>Open me with one tap, also offline</small></span>
+        <button class="wear" data-act="install">Add</button></li>`;
+    $('rewards').innerHTML = freezeRow + proRows.replace('</li>', '</li>' + outfitRows) + REWARDS.map(r => {
       const open = state.best >= r.days;
       const worn = state.worn.includes(r.id);
       const action = open
-        ? `<button class="wear" data-id="${r.id}" aria-label="Wear ${r.name}" aria-pressed="${worn}">${worn ? 'Wearing' : 'Wear'}</button>`
+        ? wearBtn(r, worn)
         : `<span class="days">${currentStreak()}/${r.days}</span>`;
       return `<li class="reward ${open ? '' : 'locked'}">
         <span class="art" aria-hidden="true">${r.art}</span>
         <span><b>${r.name}</b><small>${open ? 'Unlocked' : `Reach a ${r.days}-day streak`}</small></span>
         ${action}</li>`;
-    }).join('');
+    }).join('') + installRow;
   }
 
   /* ==================== Toast, level-up ==================== */
+  let nudgeTimer = 0;
   let toastTimer = 0;
   function showToast(text, withUndo) {
     $('toastText').textContent = text;
@@ -1351,7 +1449,7 @@
     state.countedDay = today;
     save();
     count(`day-${Math.max(0, today - state.firstSeen)}`);
-    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) count('opened-from-home-screen');
+    if (standalone()) count('opened-from-home-screen');
   }
 
   /* ==================== Share card (1080 x 1920 PNG) ==================== */
@@ -1371,9 +1469,9 @@
       img.src = src;
     });
 
-    // The same crown and chain artwork as on screen, turned into one image layer
-    function loadAccessories(mood) {
-      const layers = ['chain', 'crown'].filter(id => state.worn.includes(id)).map(id => {
+    // The same gear artwork as on screen, turned into one image layer
+    function loadGear(mood, ids) {
+      const layers = ids.filter(id => state.worn.includes(id) && (state.isPro || !proGear(id))).map(id => {
         const [x, y, rot, scale] = MOODS[mood][id];
         const art = new XMLSerializer().serializeToString($('art-' + id));
         return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})">${art}</g>`;
@@ -1410,11 +1508,11 @@
 
     function background(g, accent, frame) {
       const base = g.createLinearGradient(0, 0, W * .4, H);
-      const colors = arenaOn() ? ['#4a2f06', '#241603', '#120a01'] : ['#2a1a45', '#140d1d', '#0b0710'];
+      const colors = ownArena() ? ['#4a2f06', '#241603', '#120a01'] : ['#2a1a45', '#140d1d', '#0b0710'];
       [0, .45, 1].forEach((stop, i) => base.addColorStop(stop, colors[i]));
       g.fillStyle = base;
       g.fillRect(0, 0, W, H);
-      if (arenaOn()) goldenArena(g);
+      if (ownArena()) goldenArena(g);
 
       const glow = g.createRadialGradient(W / 2, 905, 60, W / 2, 905, 640);
       glow.addColorStop(0, accent + '66');
@@ -1507,7 +1605,8 @@
       const mood = currentMood();
       const accent = isFrozenDay() ? '#46dcff' : FRAME[mood];
       const count = state.done.length;
-      const [chicken, accessories] = await Promise.all([loadImage(MOODS[mood].src), loadAccessories(mood)]);
+      const [chicken, back, front] = await Promise.all([loadImage(MOODS[mood].src), loadGear(mood, BACK_GEAR), loadGear(mood, FRONT_GEAR)]);
+      const layer = art => { const unit = size / 1932; if (art) g.drawImage(art, x - 150 * unit, y - 150 * unit, 2232 * unit, 2232 * unit); };
 
       const g = canvas.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1523,12 +1622,10 @@
       const x = (W - size) / 2;
       const y = 525;
       plate(g, W / 2, y + size / 2, size * .485);
+      layer(back);
       if (state.worn.includes('aura')) neon(g, '#46dcff', 60, () => { g.drawImage(chicken, x, y, size, size); g.drawImage(chicken, x, y, size, size); });
       g.drawImage(chicken, x, y, size, size);
-      if (accessories) {
-        const unit = size / 1932;
-        g.drawImage(accessories, x - 150 * unit, y - 150 * unit, 2232 * unit, 2232 * unit);
-      }
+      layer(front);
 
       text(g, `LEVEL ${levelOf(totalXp())}`, 1428, 118, '#46dcff');
       text(g, `TODAY'S GAINS: ${count}/${tasks.length} DONE`, 1520, 60, count === tasks.length ? '#4dff88' : '#fff8e7', 800);
@@ -1609,6 +1706,8 @@
 
   function openPro() {
     if (state.isPro) { openGoals(); return; }
+    if (previewLeft) endPreview(false);
+    if (proModal.open) return;
     $('proCode').value = '';
     showCodeError('');
     $('proNote').hidden = true;
@@ -1630,6 +1729,7 @@
     syncCalendar();
     state.isPro = true;
     state.arena = true;
+    state.worn = [...new Set([...state.worn, ...PRO_LOOK])];
     state.freezes += PRO_FREEZES;
     undoSnapshot = null;            // Undo must not take Pro back
     save();
@@ -1654,6 +1754,145 @@
     hideToast();
     goalsModal.showModal();
   }
+
+  /* ----- Free look: Golden Arena and outfits for a few seconds ----- */
+  let previewTimer = 0;
+
+  function startPreview() {
+    if (state.isPro || previewLeft) return;
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    hideToast();
+    clearTimeout(nudgeTimer);
+    previewLeft = PREVIEW_SECONDS;
+    showPreview();
+    render();
+    sfx.fanfare();
+    confetti(90);
+    count('preview-started');
+    previewTimer = setInterval(() => {
+      previewLeft -= 1;
+      if (previewLeft > 0) showPreview();
+      else endPreview(true);
+    }, 1000);
+  }
+
+  function showPreview() {
+    $('previewChip').hidden = !previewLeft;
+    $('previewChip').textContent = `FREE PREVIEW ${previewLeft}s`;
+  }
+
+  function endPreview(offer) {
+    clearInterval(previewTimer);
+    previewLeft = 0;
+    showPreview();
+    render();
+    if (offer && !document.querySelector('dialog[open]')) openPro();
+  }
+
+  /* ==================== Nudges: one well-timed tip, never two on one day ==================== */
+  const nudge = $('nudge');
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const UA = navigator.userAgent;
+  const IN_APP = /tiktok|musical_ly|bytedance|trill|instagram|FBAN|FBAV/i.test(UA);
+  const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/.test(UA);
+  let installEvent = null;          // Android Chrome lets the page open its own install window
+  let nudgeYes = null;
+  let nudgeNo = null;
+
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+  addEventListener('appinstalled', () => { count('installed'); installEvent = null; });
+
+  function queueNudge(ticked, delay) {
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => {
+      if (document.hidden || previewLeft || document.querySelector('dialog[open]')) return;
+      const kind = pickNudge(ticked);
+      if (kind) openNudge(kind);
+    }, delay);
+  }
+
+  function pickNudge(ticked) {
+    const seen = state.nudges;
+    const today = realToday();
+    if (!ticked) {
+      const late = new Date().getHours() >= 18 || state.frozen;
+      const risky = !state.isPro && !state.freezes && state.streak >= 2 && !state.done.length;
+      return risky && late && today - seen.risk >= 3 ? 'risk' : null;
+    }
+    if (seen.last === today) return null;
+    if (!state.isPro && currentStreak() >= 3 && !seen.streak3) return 'streak3';
+    if (!standalone() && (IOS || ANDROID) && currentStreak() <= 2 && seen.installs < 3 && today - seen.install >= 2) return 'install';
+    if (!state.isPro && state.done.length === tasks.length && currentStreak() >= 2 && today - seen.allDone >= 7) return 'allDone';
+    return null;
+  }
+
+  function openNudge(kind) {
+    const days = currentStreak();
+    const look = {
+      install: installTip,
+      streak3: () => ({
+        img: 'beast', title: `${days} DAYS STRAIGHT!`,
+        text: `You earned a look at the Golden Arena and the golden outfits. ${PREVIEW_SECONDS} seconds, free.`,
+        yes: 'SHOW ME', onYes: startPreview, no: 'Not now'
+      }),
+      allDone: () => ({
+        img: 'pumped', title: 'ALL DONE TODAY!',
+        text: `Your chicken deserves gold. See it in the Golden Arena for ${PREVIEW_SECONDS} seconds, free.`,
+        yes: 'SHOW ME', onYes: startPreview, no: 'Not now'
+      }),
+      risk: () => ({
+        img: 'sleepy', title: `YOUR ${state.streak}-DAY STREAK ENDS AT MIDNIGHT`,
+        text: `You have 0 freezes left. Do one task today and the streak is safe. Pro adds ${PRO_FREEZES} freezes as a backup.`,
+        yes: "I'LL DO A TASK", no: `Get ${PRO_FREEZES} freezes with Pro`, onNo: openPro
+      })
+    }[kind]();
+    $('nudgeImg').src = look.icon || MOODS[look.img].src;
+    $('nudgeTitle').textContent = look.title;
+    $('nudgeText').textContent = look.text;
+    $('nudgeSteps').replaceChildren(...(look.steps || []).map(step => Object.assign(document.createElement('li'), { textContent: step })));
+    $('nudgeYes').textContent = look.yes;
+    $('nudgeNo').textContent = look.no || '';
+    $('nudgeNo').hidden = !look.no;
+    nudgeYes = look.onYes;
+    nudgeNo = look.onNo;
+    const today = realToday();
+    state.nudges[kind] = today;
+    if (kind !== 'risk') state.nudges.last = today;
+    if (kind === 'install') state.nudges.installs += 1;
+    save();
+    hideToast();
+    nudge.showModal();
+    count(`nudge-${kind}`);
+  }
+
+  function installTip() {
+    const tip = {
+      icon: document.querySelector('link[rel="apple-touch-icon"]').href,
+      title: 'KEEP ME ON YOUR HOME SCREEN',
+      text: 'One tap and I am here tomorrow. No app store, no account.',
+      yes: 'GOT IT', no: ''
+    };
+    if (IN_APP) {
+      tip.text = 'You are inside another app, so I can get lost. Open me in your browser first.';
+      tip.steps = ['Tap the ••• or share icon in the corner', 'Choose "Open in browser"', 'Tick a task there and I will show you the next step'];
+    } else if (installEvent) {
+      tip.yes = 'ADD TO HOME SCREEN';
+      tip.no = 'Not now';
+      tip.onYes = () => { count('install-clicked'); installEvent?.prompt(); installEvent = null; };
+    } else if (IOS) {
+      // iPhone keeps the storage of the icon apart from the browser
+      if (currentStreak() > 1) tip.text += ' On iPhone the icon starts its own streak.';
+      tip.steps = ['Tap the Share button (square with an arrow)', 'Scroll and choose "Add to Home Screen"', 'Tap "Add", then open me from the new icon'];
+    } else {
+      tip.steps = ['Open the browser menu (⋮)', 'Choose "Add to Home screen" or "Install app"', 'Open me from the new icon'];
+    }
+    return tip;
+  }
+
+  $('nudgeYes').addEventListener('click', () => { sfx.click(); nudge.close(); nudgeYes?.(); });
+  $('nudgeNo').addEventListener('click', () => { sfx.click(); nudge.close(); nudgeNo?.(); });
+  $('tryBtn').addEventListener('click', startPreview);
 
   $('proHero').src = MOODS.beast.src;
   $('proBuy').href = checkoutReady ? PRO_CHECKOUT_URL : '#';
@@ -1738,7 +1977,7 @@
   $('closeShop').addEventListener('click', () => { sfx.click(); shop.close(); });
   const shareModal = $('shareModal');
   // A tap above a sheet closes it
-  [shop, shareModal, proModal, goalsModal].forEach(sheet => sheet.addEventListener('click', e => {
+  [shop, shareModal, proModal, goalsModal, nudge].forEach(sheet => sheet.addEventListener('click', e => {
     if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) sheet.close();
   }));
   shop.addEventListener('close', disarmReset);
@@ -1752,7 +1991,8 @@
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act) {
       sfx.click();
-      if (act === 'goals' || (act === 'gold' && !state.isPro)) { openPro(); return; }
+      if (act === 'install') { shop.close(); openNudge('install'); return; }
+      if (act === 'pro' || act === 'goals' || (act === 'gold' && !state.isPro)) { openPro(); return; }
       state.arena = act === 'gold';
       save();
       render();
@@ -1779,7 +2019,8 @@
       btn.textContent = state.isPro ? 'Tap again to erase everything, Pro too' : 'Tap again to erase everything';
       return;
     }
-    state = { ...freshState(), sound: state.sound, firstSeen: state.firstSeen, countedDay: state.countedDay };
+    if (previewLeft) endPreview(false);
+    state = { ...freshState(), sound: state.sound, firstSeen: state.firstSeen, countedDay: state.countedDay, nudges: state.nudges };
     undoSnapshot = null;
     save();
     buildTasks();
@@ -1788,7 +2029,7 @@
   });
 
   // Day change while the app is open or when it returns from the background
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncCalendar(); countDay(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncCalendar(); countDay(); queueNudge(false, 1500); } });
   setInterval(syncCalendar, 30000);
 
   /* ==================== PWA ==================== */
@@ -1805,6 +2046,7 @@
   render();
   count('/', false);
   countDay();
+  queueNudge(false, 1500);
 })();
 </script>
 </body>
