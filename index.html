@@ -2040,6 +2040,17 @@
   /* ==================== Start ==================== */
   Object.values(MOODS).forEach(m => { new Image().src = m.src; });   // preload, so swaps never flash
   $('app').classList.toggle('testing', TEST_MODE);
+  // What the training module (train.js) may use
+  window.gym = {
+    sfx, confetti, count,
+    completeWorkout() {
+      syncCalendar();
+      if (state.done.includes('workout')) return false;
+      toggleTask('workout');
+      return true;
+    }
+  };
+
   buildTasks();
   syncCalendar();
   save();
@@ -2049,5 +2060,6 @@
   queueNudge(false, 1500);
 })();
 </script>
+<script src="train.js"></script>
 </body>
 </html>

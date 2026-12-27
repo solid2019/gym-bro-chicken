@@ -3,11 +3,13 @@
    the browser then downloads all files again and removes the old copy. */
 'use strict';
 
-const CACHE = 'gym-bro-chicken-v8b';
+const CACHE = 'gym-bro-chicken-v9';
 const PAGE = './';
 const ASSETS = [
   PAGE,
   'manifest.json',
+  'train.js',
+  'coach.js',
   'neutral.png',
   'pumped.png',
   'sleepy.png',
