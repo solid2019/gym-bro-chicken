@@ -240,6 +240,9 @@
   }
   .task:nth-child(2) { --accent: var(--yolk); }
   .task:nth-child(3) { --accent: var(--aqua); }
+  .task:nth-child(4) { --accent: #c08bff; }
+  .task:nth-child(5) { --accent: #ff8fc4; }
+  .task:nth-child(6) { --accent: #ff9d3d; }
   .task:active { transform: scale(.97); }
 
   .task .emoji {
@@ -251,6 +254,7 @@
     background: color-mix(in srgb, var(--accent) 20%, transparent);
   }
   .task .name { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(15px, 4.2vw, 18px); line-height: 1.15; }
+  .task .name { text-transform: uppercase; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .task .hint { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
   .task .xp { font-family: var(--display); font-weight: 800; font-size: 15px; color: var(--accent); white-space: nowrap; }
 
@@ -398,6 +402,97 @@
   .btn.go { background: var(--go); color: var(--go-ink); }
   .btn:disabled { opacity: .45; cursor: default; }
 
+  /* ---------- Pro ---------- */
+  .freeze-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; }
+  .freeze-row .freezes { margin-top: 0; }
+  .pro-btn {
+    position: relative;
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--yolk);
+    color: var(--yolk);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .pro-btn::after { content: ""; position: absolute; inset: -11px -13px -12px -10px; }      /* finger-sized tap area */
+  .pro-btn.on, .gold-tag { background: linear-gradient(135deg, #fff0a8, #ffcb3d 45%, #e08a00); border-color: #fff0a8; color: #2a1a00; }
+  .pro-btn.on { box-shadow: 0 0 12px rgba(255, 203, 61, .5); }
+  .gold-tag { display: inline-block; padding: 1px 7px; border-radius: 7px; font-family: var(--display); font-weight: 800; font-size: 12px; vertical-align: 2px; }
+
+  #proModal, #goalsModal { border-color: #8a6415; background: linear-gradient(#33230a, var(--panel) 230px); }
+  .pro-hero { display: grid; grid-template-columns: 78px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+  .pro-hero .close { align-self: start; }
+  .pro-hero img { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle, #ffcb3d99, #ffcb3d14 70%); box-shadow: 0 0 0 2px var(--yolk), 0 0 24px rgba(255, 203, 61, .35); }
+  .pro-hero h2 { font-family: var(--display); font-weight: 900; font-size: clamp(18px, 5.4vw, 25px); line-height: 1.1; color: var(--yolk); }
+  .pro-hero h2 span { display: block; }
+  .perks { display: grid; gap: 9px; margin: 16px 0; padding: 0; list-style: none; }
+  .perks li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 15px; line-height: 1.35; font-weight: 600; }
+  .perks svg { width: 24px; height: 24px; }
+  .btn.buy { display: grid; place-items: center; width: 100%; min-height: 58px; font-size: clamp(17px, 5vw, 21px); text-align: center; text-decoration: none; background: linear-gradient(135deg, #ffe27a, #ffcb3d 45%, #f0a010); color: #2a1a00; box-shadow: 0 6px 22px rgba(255, 203, 61, .28); }
+  .btn.buy:focus-visible, .field:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
+  .pro-note { margin-top: 9px; font-size: 14px; line-height: 1.4; text-align: center; color: var(--muted); }
+  .divider { height: 1px; margin: 18px 0 14px; border: 0; background: var(--line); }
+  .field-label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 700; }
+  .field {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font: 600 16px var(--body);            /* under 16px iOS zooms the page */
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .field::placeholder { color: var(--muted); opacity: .75; }
+  .field[aria-invalid="true"] { border-color: var(--hot); }
+  .code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .code-row .field { text-transform: uppercase; }
+  .code-row .field::placeholder { text-transform: none; }
+  .code-error { min-height: 20px; margin-top: 7px; font-size: 14px; font-weight: 700; color: #ff8a80; }
+
+  .goal-fields { display: grid; gap: 8px; margin-bottom: 14px; }
+  .goal-fields h3 { margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 17px; }
+
+  .reward.arena { grid-template-columns: 58px 1fr; }
+  .reward.arena .art { background: radial-gradient(circle at 50% 60%, #ffcb3d, #7a4c05 60%, #1d1202); }
+  .switch { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--panel-hi); }
+  .switch button { min-height: 44px; border-radius: 12px; font-family: var(--display); font-weight: 800; font-size: 15px; }
+  .switch button[aria-pressed="true"] { background: var(--text); color: #21152b; }
+  .switch .gold[aria-pressed="true"] { background: var(--yolk); color: #2a1a00; }
+  .reward .wear.gold { background: none; border: 1px solid var(--yolk); color: var(--yolk); }
+
+  /* Golden Arena: spotlights, a dotted crowd and a glowing floor */
+  body.arena {
+    --bg: #150d02; --panel: #241804; --panel-hi: #38270a; --line: #6a4b15; --muted: #d3bd94;
+    background: none;
+  }
+  html:has(body.arena) { background: #150d02; }
+  body.arena::before, body.arena::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  body.arena::before {
+    background:
+      conic-gradient(from 148deg at 8% -4%, transparent 0deg, rgba(255, 226, 138, .30) 9deg, transparent 20deg),
+      conic-gradient(from 192deg at 92% -4%, transparent 0deg, rgba(255, 226, 138, .30) 11deg, transparent 20deg),
+      radial-gradient(75% 30% at 50% 42%, rgba(255, 203, 61, .42), transparent),
+      linear-gradient(#3d2705, #241603 45%, #6b4508 58%, #1d1202 72%, #120a01);
+  }
+  body.arena::after {
+    background: radial-gradient(circle, rgba(255, 214, 102, .55) 1.3px, transparent 2px) 0 0 / 15px 15px, radial-gradient(circle, rgba(255, 240, 190, .4) 1px, transparent 1.7px) 7px 8px / 15px 15px;
+    -webkit-mask-image: linear-gradient(transparent 12%, #000 24%, transparent 50%);
+    mask-image: linear-gradient(transparent 12%, #000 24%, transparent 50%);
+  }
+  .arena .plate .disc { fill: #1d1303; stroke: #ffcb3d; }
+  .arena .plate .groove { stroke: #3a290b; }
+  .arena .plate .seg:not(.on) { stroke: #4a3510; }
+  .arena .task:not([aria-pressed="true"]), .arena .tile { background: rgba(36, 24, 4, .9); }
+  .arena .gains { text-shadow: 0 1px 3px #000; }
+
   /* ---------- Overlays ---------- */
   #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 
@@ -447,6 +542,8 @@
     paint-order: stroke fill;
   }
   .level-up.show { animation: levelup 1.7s ease-out; }
+  .level-up.pro { font-size: min(10.4vw, 50px); line-height: 1.02; white-space: nowrap; -webkit-text-stroke-width: 9px; color: var(--yolk); }
+  .level-up.pro.show { animation-duration: 2.8s; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -493,6 +590,26 @@
     .task .xp { grid-area: 2 / 3; font-size: 11px; }
   }
 
+  /* 4 to 6 goals: two columns, so the chicken keeps its size */
+  .tasks.many { grid-template-columns: 1fr 1fr; }
+  .tasks.many .task { grid-template-columns: 34px minmax(0, 1fr) 24px; gap: 8px; padding: 5px 9px 5px 7px; }
+  .tasks.many .task:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tasks.many .emoji { grid-area: auto; width: 34px; height: 34px; font-size: 18px; border-radius: 11px; }
+  .tasks.many .emoji + span { grid-area: auto; }
+  .tasks.many .name { font-size: 14px; line-height: 1.08; -webkit-line-clamp: 3; }
+  .tasks.many .hint, .tasks.many .xp { display: none; }
+  .tasks.many .check { grid-area: auto; width: 24px; height: 24px; }
+  @media (max-width: 380px) {
+    .freeze-row { gap: 4px; }
+    .freeze-row .freezes, .pro-btn { font-size: 11px; }
+    .pro-btn { padding-inline: 5px; }
+    .tasks.many .task { grid-template-columns: 28px minmax(0, 1fr) 20px; gap: 6px; padding-inline: 6px 7px; }
+    .tasks.many .emoji { width: 28px; height: 28px; font-size: 16px; border-radius: 9px; }
+    .tasks.many .name { font-size: 12px; }
+    .tasks.many .check { width: 20px; height: 20px; }
+  }
+  @media (max-width: 350px) { .freezes .word { display: none; } .pro-hero h2 { font-size: 15px; } }
+
   /* ---------- Motion ---------- */
   @keyframes breathe { 50% { transform: scale(1.012, 1.028); } }
   @keyframes hype {
@@ -521,6 +638,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .level-up.show { animation-duration: 1.7s !important; }
+    .level-up.pro.show { animation-duration: 2.8s !important; }
   }
 </style>
 </head>
@@ -562,7 +680,10 @@
       <div class="xp-bar" id="xpBar" role="progressbar" aria-label="XP to next level" aria-valuemin="0" aria-valuemax="100">
         <div class="xp-fill" id="xpFill"></div>
       </div>
-      <div class="freezes" id="freezeText">🧊 FREEZES: 1</div>
+      <div class="freeze-row">
+        <span class="freezes" id="freezeText" role="img">🧊 FREEZES: 1</span>
+        <button class="pro-btn" id="proBtn">⭐ PRO</button>
+      </div>
     </div>
   </header>
 
@@ -618,7 +739,7 @@
     <h2 id="shopTitle">Gains Shop</h2>
     <button class="close" id="closeShop" aria-label="Close shop">✕</button>
   </div>
-  <p class="shop-note">Paid for in streak days, not money. Once unlocked, it's yours for good.</p>
+  <p class="shop-note">Gear is paid for in streak days, not money. Once unlocked, it's yours for good.</p>
   <ul class="rewards" id="rewards"></ul>
   <button class="reset" id="resetBtn">Reset all progress</button>
 </dialog>
@@ -635,6 +756,43 @@
     <button class="btn go" id="nativeShareBtn">SHARE</button>
   </div>
 </dialog>
+<dialog id="proModal" aria-labelledby="proTitle">
+  <div class="pro-hero">
+    <img id="proHero" alt="">
+    <h2 id="proTitle"><span>GYM BRO PRO —</span> <span>FOUNDER ACCESS</span></h2>
+    <button class="close" id="closePro" aria-label="Close Pro">✕</button>
+  </div>
+  <ul class="perks">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Up to 6 daily goals, name them your way</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Exclusive Golden Arena background &amp; Pro badges</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>+2 extra Streak Freezes immediately</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffcb3d"/><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Support indie development &amp; get all future updates</span></li>
+  </ul>
+  <a class="btn buy" id="proBuy" target="_blank" rel="noopener">UNLOCK FOR $4.99 (ONE-TIME)</a>
+  <p class="pro-note" id="proNote" role="status" hidden>Checkout opens soon. Check back in a bit, bro!</p>
+  <hr class="divider">
+  <form id="proForm" novalidate>
+    <label class="field-label" for="proCode">Already bought? Enter Pro Code:</label>
+    <div class="code-row">
+      <input class="field" id="proCode" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="60" placeholder="Pro Code" aria-describedby="proError">
+      <button class="btn go" type="submit">ACTIVATE</button>
+    </div>
+    <p class="code-error" id="proError" role="alert"></p>
+  </form>
+</dialog>
+
+<dialog id="goalsModal" aria-labelledby="goalsTitle">
+  <div class="shop-head">
+    <h2 id="goalsTitle">Your goals <span class="gold-tag">PRO</span></h2>
+    <button class="close" id="closeGoals" aria-label="Close goals">✕</button>
+  </div>
+  <p class="shop-note">Rename anything. Start with an emoji to change the icon, like 📚 Read 10 pages.</p>
+  <form id="goalsForm" novalidate>
+    <div class="goal-fields" id="goalFields"></div>
+    <button class="btn buy" type="submit">SAVE GOALS</button>
+  </form>
+  <p class="pro-note">Keep your Pro Code. You will need it on a new phone or after a full reset.</p>
+</dialog>
 <canvas id="cardCanvas" width="1080" height="1920" hidden></canvas>
 
 <div class="level-up" id="levelUp" aria-hidden="true"></div>
@@ -644,7 +802,19 @@
 (() => {
   'use strict';
 
+  /* ============================================================
+     GYM BRO PRO: EDIT HERE
+     1. Paste the product link from Gumroad or Lemon Squeezy.
+     2. Codes that unlock Pro. Add or remove them freely, in capital letters.
+     After a change raise the number in CACHE in sw.js.
+     ============================================================ */
+  const PRO_CHECKOUT_URL = "https://bulwa54.gumroad.com/l/gymbropro";
+  const VALID_PRO_CODES = ["GYMBRO-FOUNDER", "CHICKEN-PRO-2026"];
+
   /* ==================== Config ==================== */
+  const PRO_FREEZES = 2;       // one-time gift for unlocking Pro
+  const CUSTOM_GOALS = 3;      // own goals on top of the 3 basic ones
+  const GOAL_LENGTH = 24;
   const XP_PER_TASK = 25;
   const XP_PER_LEVEL = 100;
   const BEAST_STREAK = 5;
@@ -683,11 +853,14 @@
     }
   };
 
-  const TASKS = [
+  const BASE_TASKS = [
     { id: 'workout', emoji: '🏋️‍♂️', name: 'WORKOUT / ACTIVITY', hint: 'Hit the gym or move' },
     { id: 'protein', emoji: '🍗', name: 'PROTEIN / MEALS', hint: 'Hit your protein target' },
     { id: 'water', emoji: '💧', name: 'WATER & RECOVERY', hint: '8+ hrs sleep / stay hydrated' }
   ];
+
+  const CUSTOM_EMOJI = ['💪', '⚡', '🎯'];
+  const LEADING_EMOJI = /^\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/u;
 
   const REWARDS = [
     { id: 'aura', days: 3, name: 'Neon Aura', art: '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="15" fill="none" stroke="#46dcff" stroke-width="6"/><circle cx="23" cy="23" r="21" fill="none" stroke="#46dcff" stroke-width="2" opacity=".5"/></svg>' },
@@ -717,6 +890,9 @@
     countedDay: 0,    // last day reported to the visit counter
     ahead: false,     // today was already closed by hand with the End Day button
     worn: [],
+    isPro: false,     // erased only by a full reset
+    arena: false,     // Golden Arena background is on
+    goalNames: {},    // Pro: own names by task id; custom goals are custom1 to custom3
     shopNew: false,
     sound: true
   });
@@ -734,6 +910,25 @@
   }
 
   let state = load();
+
+  // Today's goals: 3 basic ones, plus renamed and own goals for Pro
+  function goalList() {
+    if (!state.isPro) return BASE_TASKS;
+    const own = (task, fallback) => {
+      const typed = (state.goalNames[task.id] || '').trim();
+      if (!typed) return task;
+      const emoji = typed.match(LEADING_EMOJI)?.[0];
+      const name = (emoji ? typed.slice(emoji.length) : typed).trim();
+      return { id: task.id, emoji: emoji || task.emoji, name: name || fallback, hint: name ? 'Your own goal' : task.hint };
+    };
+    const custom = CUSTOM_EMOJI.slice(0, CUSTOM_GOALS)
+      .map((emoji, i) => ({ id: `custom${i + 1}`, emoji, hint: 'Your own goal' }))
+      .filter(task => (state.goalNames[task.id] || '').trim());
+    return [...BASE_TASKS.map(task => own(task, task.name)), ...custom.map(task => own(task, 'MY GOAL'))];
+  }
+
+  let tasks = goalList();
+  state.done = state.done.filter(id => tasks.some(task => task.id === id));
   let undoSnapshot = null;
 
   const totalXp = () => state.bankedXp + state.done.length * XP_PER_TASK;
@@ -856,7 +1051,7 @@
 
     navigator.vibrate?.(18);
     const level = levelOf(totalXp());
-    const allDone = state.done.length === TASKS.length;
+    const allDone = state.done.length === tasks.length;
     if (unlocked.length) showToast(`${unlocked.map(r => r.name).join(' and ')} unlocked!`, false);
     if (level > levelBefore) { sfx.fanfare(); showLevelUp(level); }
     else if (unlocked.length) sfx.fanfare();
@@ -867,25 +1062,37 @@
   }
 
   /* ==================== Rendering ==================== */
+  const arenaOn = () => state.isPro && state.arena;
   const plural = n => `${n} ${n === 1 ? 'day' : 'days'}`;
 
-  TASKS.forEach((task, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'task';
-    btn.dataset.id = task.id;
-    btn.innerHTML = `
-      <span class="emoji" aria-hidden="true">${task.emoji}</span>
-      <span><span class="name">${task.name}</span><span class="hint">${task.hint}</span></span>
+  function buildTasks() {
+    tasks = goalList();
+    $('tasks').replaceChildren();
+    $('segments').replaceChildren();
+    $('tasks').classList.toggle('many', tasks.length > 3);
+    const step = 360 / tasks.length;
+    const arc = step - 14;
+
+    tasks.forEach((task, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'task';
+      btn.dataset.id = task.id;
+      btn.innerHTML = `
+      <span class="emoji" aria-hidden="true"></span>
+      <span><span class="name"></span><span class="hint"></span></span>
       <span class="xp">+${XP_PER_TASK} XP</span>
       <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#04240f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
-    btn.addEventListener('click', () => toggleTask(task.id));
-    $('tasks').append(btn);
+      // Typed by the user, so set as plain text and never as HTML
+      for (const part of ['emoji', 'name', 'hint']) btn.querySelector('.' + part).textContent = task[part];
+      btn.addEventListener('click', () => toggleTask(task.id));
+      $('tasks').append(btn);
 
-    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    const attrs = { class: 'seg', cx: 100, cy: 100, r: 89, pathLength: 360, 'stroke-dasharray': '106 254', transform: `rotate(${-83 + i * 120} 100 100)` };
-    for (const [k, v] of Object.entries(attrs)) seg.setAttribute(k, v);
-    $('segments').append(seg);
-  });
+      const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const attrs = { class: 'seg', cx: 100, cy: 100, r: 89, pathLength: 360, 'stroke-dasharray': `${arc} ${360 - arc}`, transform: `rotate(${-83 + i * step} 100 100)` };
+      for (const [k, v] of Object.entries(attrs)) seg.setAttribute(k, v);
+      $('segments').append(seg);
+    });
+  }
 
   function render() {
     const xp = totalXp();
@@ -897,22 +1104,28 @@
     $('streakTile').classList.toggle('frozen', isFrozenDay());
     $('container').classList.toggle('frozen-day', isFrozenDay());
     $('flame').textContent = isFrozenDay() ? '🧊' : '🔥';
-    $('freezeText').textContent = `🧊 FREEZES: ${state.freezes}`;
-    $('shareBtn').classList.toggle('hot', count === TASKS.length);
+    $('freezeText').innerHTML = `🧊 <span class="word">FREEZES: </span>${state.freezes}`;
+    $('freezeText').setAttribute('aria-label', `Freezes: ${state.freezes}`);
+    $('shareBtn').classList.toggle('hot', count === tasks.length);
     $('levelText').textContent = `Level ${levelOf(xp)}`;
     // Three-digit levels need the room on narrow phones
     $('xpText').textContent = `${inLevel}/${XP_PER_LEVEL}${levelOf(xp) < 100 ? ' XP' : ''}`;
     $('xpFill').style.transform = `scaleX(${inLevel / XP_PER_LEVEL})`;
     $('xpBar').setAttribute('aria-valuenow', inLevel);
-    $('gainsText').textContent = `Today's gains: ${count}/${TASKS.length} done`;
-    $('gainsText').classList.toggle('full', count === TASKS.length);
+    $('gainsText').textContent = `Today's gains: ${count}/${tasks.length} done`;
+    $('gainsText').classList.toggle('full', count === tasks.length);
 
-    TASKS.forEach((task, i) => {
+    tasks.forEach((task, i) => {
       const done = state.done.includes(task.id);
       $('tasks').children[i].setAttribute('aria-pressed', done);
       $('segments').children[i].classList.toggle('on', done);
     });
 
+    $('proBtn').textContent = state.isPro ? 'PRO' : '⭐ PRO';
+    $('proBtn').classList.toggle('on', state.isPro);
+    $('proBtn').setAttribute('aria-label', state.isPro ? 'Pro is on. Edit your goals' : 'Go Pro');
+    document.body.classList.toggle('arena', arenaOn());
+    document.querySelector('meta[name="theme-color"]').content = arenaOn() ? '#3d2705' : '#0f0b14';
     $('soundBtn').setAttribute('aria-pressed', state.sound);
     $('shopBtn').classList.toggle('new', state.shopNew);
     renderShop();
@@ -975,7 +1188,18 @@
         <span><b>FREEZES: ${state.freezes}</b><small>Saves your streak on an empty day, automatically. Next one ${freezeTonight ? 'at midnight' : `in ${plural(FREEZE_EVERY - toward)}`}.</small>
           <span class="freeze-bar" style="display:block" aria-hidden="true"><i style="width:${(freezeTonight ? 1 : toward / FREEZE_EVERY) * 100}%"></i></span></span>
         <span class="days">${freezeTonight ? FREEZE_EVERY : toward}/${FREEZE_EVERY}</span></li>`;
-    $('rewards').innerHTML = freezeRow + REWARDS.map(r => {
+    const star = state.isPro ? '' : '⭐ ';
+    const proRows = `<li class="reward arena">
+        <span class="art" aria-hidden="true"></span>
+        <span><b>Background</b><small>${state.isPro ? 'Shows on your share card too' : 'Golden Arena comes with Pro'}</small></span>
+        <span class="switch" role="group" aria-label="Background">
+          <button data-act="dark" aria-pressed="${!arenaOn()}">Dark</button>
+          <button class="gold" data-act="gold" aria-pressed="${arenaOn()}">${star}Golden Arena</button></span></li>
+      <li class="reward">
+        <span class="art" style="font-size:30px" aria-hidden="true">🎯</span>
+        <span><b>Your own goals</b><small>${state.isPro ? `${tasks.length} of ${BASE_TASKS.length + CUSTOM_GOALS} goals a day` : `Rename goals, add up to ${CUSTOM_GOALS} more`}</small></span>
+        <button class="wear ${state.isPro ? '' : 'gold'}" data-act="goals">${state.isPro ? 'Edit' : '⭐ PRO'}</button></li>`;
+    $('rewards').innerHTML = freezeRow + proRows + REWARDS.map(r => {
       const open = state.best >= r.days;
       const worn = state.worn.includes(r.id);
       const action = open
@@ -999,9 +1223,12 @@
   }
   function hideToast() { $('toast').classList.remove('show'); }
 
-  function showLevelUp(level) {
+  const showLevelUp = level => showBanner(`LEVEL<br>${level}!`);
+
+  function showBanner(html, pro = false) {
     const el = $('levelUp');
-    el.innerHTML = `<div>LEVEL<br>${level}!</div>`;
+    el.innerHTML = `<div>${html}</div>`;
+    el.classList.toggle('pro', pro);
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');
@@ -1181,13 +1408,13 @@
       g.restore();
     }
 
-    function background(g, accent) {
+    function background(g, accent, frame) {
       const base = g.createLinearGradient(0, 0, W * .4, H);
-      base.addColorStop(0, '#2a1a45');
-      base.addColorStop(.45, '#140d1d');
-      base.addColorStop(1, '#0b0710');
+      const colors = arenaOn() ? ['#4a2f06', '#241603', '#120a01'] : ['#2a1a45', '#140d1d', '#0b0710'];
+      [0, .45, 1].forEach((stop, i) => base.addColorStop(stop, colors[i]));
       g.fillStyle = base;
       g.fillRect(0, 0, W, H);
+      if (arenaOn()) goldenArena(g);
 
       const glow = g.createRadialGradient(W / 2, 905, 60, W / 2, 905, 640);
       glow.addColorStop(0, accent + '66');
@@ -1206,11 +1433,53 @@
       g.arcTo(m, m, W - m, m, r);
       g.closePath();
       g.lineWidth = 9;
-      g.strokeStyle = accent;
-      neon(g, accent, 46, () => { g.stroke(); g.stroke(); });
+      g.strokeStyle = frame;
+      neon(g, frame, 46, () => { g.stroke(); g.stroke(); });
       g.lineWidth = 3;
       g.strokeStyle = '#ffffffb0';
       g.stroke();
+    }
+
+    // The same arena as on screen: crowd lights, two spotlights and a bright floor
+    function goldenArena(g) {
+      for (let y = 560; y < 1330; y += 34) {
+        g.globalAlpha = .4 * Math.sin((y - 560) / 770 * Math.PI);
+        for (let x = (y / 34 & 1) * 17; x < W; x += 34) {
+          g.beginPath();
+          g.arc(x, y, 3.4, 0, Math.PI * 2);
+          g.fillStyle = '#ffd666';
+          g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+      for (const side of [-1, 1]) {
+        const beam = g.createLinearGradient(0, 0, 0, 1350);
+        beam.addColorStop(0, '#ffe28a70');
+        beam.addColorStop(1, '#ffe28a00');
+        g.beginPath();
+        g.moveTo(W / 2 + side * 500, -20);
+        g.lineTo(W / 2 + side * 260, 1350);
+        g.lineTo(W / 2 - side * 330, 1350);
+        g.closePath();
+        g.fillStyle = beam;
+        g.fill();
+      }
+      const floor = g.createLinearGradient(0, 1200, 0, 1420);
+      floor.addColorStop(0, '#ffcb3d00');
+      floor.addColorStop(.35, '#ffcb3d40');
+      floor.addColorStop(1, '#ffcb3d00');
+      g.fillStyle = floor;
+      g.fillRect(0, 1200, W, 220);
+    }
+
+    function proBadge(g) {
+      const w = 236;
+      const gold = g.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0);
+      ['#fff0a8', '#ffcb3d', '#f0a010'].forEach((color, i) => gold.addColorStop(i / 2, color));
+      pill(g, W / 2 - w / 2, 86, w, 76);
+      g.fillStyle = gold;
+      neon(g, '#ffcb3d', 34, () => g.fill());
+      text(g, '★ PRO', 143, 54, '#2a1a00', w - 50);
     }
 
     function plate(g, cx, cy, radius) {
@@ -1222,11 +1491,12 @@
       g.strokeStyle = '#372c45';
       g.stroke();
       g.lineCap = 'round';
-      TASKS.forEach((task, i) => {
+      const step = 360 / tasks.length;
+      tasks.forEach((task, i) => {
         const done = state.done.includes(task.id);
-        const from = (-83 + i * 120) * Math.PI / 180;
+        const from = (-83 + i * step) * Math.PI / 180;
         g.beginPath();
-        g.arc(cx, cy, radius * .9, from, from + 106 * Math.PI / 180);
+        g.arc(cx, cy, radius * .9, from, from + (step - 14) * Math.PI / 180);
         g.lineWidth = 26;
         g.strokeStyle = done ? '#4dff88' : '#33283f';
         neon(g, '#4dff88', done ? 34 : 0, () => g.stroke());
@@ -1243,7 +1513,8 @@
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.textAlign = 'center';
       g.textBaseline = 'alphabetic';
-      background(g, accent);
+      background(g, accent, state.isPro ? '#ffcb3d' : accent);
+      if (state.isPro) proBadge(g);
 
       text(g, 'STREAK:', 270, 92, '#fff8e7');
       neon(g, accent, 40, () => text(g, `${plural(currentStreak()).toUpperCase()} 🔥`, 470, 210, '#fff8e7'));
@@ -1260,11 +1531,11 @@
       }
 
       text(g, `LEVEL ${levelOf(totalXp())}`, 1428, 118, '#46dcff');
-      text(g, `TODAY'S GAINS: ${count}/${TASKS.length} DONE`, 1520, 60, count === TASKS.length ? '#4dff88' : '#fff8e7', 800);
+      text(g, `TODAY'S GAINS: ${count}/${tasks.length} DONE`, 1520, 60, count === tasks.length ? '#4dff88' : '#fff8e7', 800);
 
       const gap = 18;
-      const w = (800 - gap * (TASKS.length - 1)) / TASKS.length;
-      TASKS.forEach((task, i) => {
+      const w = (800 - gap * (tasks.length - 1)) / tasks.length;
+      tasks.forEach((task, i) => {
         const on = i < count;
         pill(g, 140 + i * (w + gap), 1556, w, 38);
         g.fillStyle = on ? '#4dff88' : '#33283f';
@@ -1331,6 +1602,109 @@
     return { open, download, share };
   })();
 
+  /* ==================== Pro ==================== */
+  const proModal = $('proModal');
+  const goalsModal = $('goalsModal');
+  const checkoutReady = /^https:\/\//.test(PRO_CHECKOUT_URL) && !PRO_CHECKOUT_URL.includes('twoj-link');
+
+  function openPro() {
+    if (state.isPro) { openGoals(); return; }
+    $('proCode').value = '';
+    showCodeError('');
+    $('proNote').hidden = true;
+    hideToast();
+    proModal.showModal();
+    count('pro-opened');
+  }
+
+  function showCodeError(message) {
+    $('proError').textContent = message;
+    $('proCode').setAttribute('aria-invalid', Boolean(message));
+  }
+
+  function activatePro(typed) {
+    if (state.isPro) return true;
+    // Phones like to add spaces and swap hyphens for long dashes
+    const clean = code => code.toUpperCase().replace(/\s+/g, '').replace(/[\u2010-\u2015\u2212]/g, '-');
+    if (!clean(typed) || !VALID_PRO_CODES.map(clean).includes(clean(typed))) return false;
+    syncCalendar();
+    state.isPro = true;
+    state.arena = true;
+    state.freezes += PRO_FREEZES;
+    undoSnapshot = null;            // Undo must not take Pro back
+    save();
+    buildTasks();
+    render();
+    return true;
+  }
+
+  function openGoals() {
+    const field = (id, label, placeholder) => {
+      const input = document.createElement('input');
+      Object.assign(input, { className: 'field', name: id, type: 'text', maxLength: GOAL_LENGTH, placeholder, value: state.goalNames[id] || '', autocomplete: 'off', enterKeyHint: 'done' });
+      input.setAttribute('aria-label', label);
+      return input;
+    };
+    const title = text => Object.assign(document.createElement('h3'), { textContent: text });
+    $('goalFields').replaceChildren(
+      title('Basic goals'),
+      ...BASE_TASKS.map((task, i) => field(task.id, `Basic goal ${i + 1}`, task.name)),
+      title('Your own goals'),
+      ...CUSTOM_EMOJI.slice(0, CUSTOM_GOALS).map((_, i) => field(`custom${i + 1}`, `Own goal ${i + 1}`, `Own goal ${i + 1} (empty = off)`)));
+    hideToast();
+    goalsModal.showModal();
+  }
+
+  $('proHero').src = MOODS.beast.src;
+  $('proBuy').href = checkoutReady ? PRO_CHECKOUT_URL : '#';
+  $('proBuy').addEventListener('click', e => {
+    sfx.click();
+    count('pro-checkout-clicked');
+    if (checkoutReady) return;       // a normal link: opens the shop in a new tab
+    e.preventDefault();
+    $('proNote').hidden = false;
+  });
+  $('proBtn').addEventListener('click', () => { sfx.click(); openPro(); });
+  $('closePro').addEventListener('click', () => { sfx.click(); proModal.close(); });
+  $('closeGoals').addEventListener('click', () => { sfx.click(); goalsModal.close(); });
+  $('proCode').addEventListener('input', () => showCodeError(''));
+
+  $('proForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!activatePro($('proCode').value)) {
+      showCodeError('Invalid code. Check your email receipt.');
+      sfx.fail();
+      return;
+    }
+    document.activeElement?.blur();      // hides the keyboard
+    proModal.close();
+    $('shop').close();
+    showBanner('PRO UNLOCKED!<br>BEAST MODE<br>FOREVER!', true);
+    showToast(`+${PRO_FREEZES} freezes added. Tap PRO to set your goals.`, false);
+    sfx.fanfare();
+    confetti(200);
+    count('pro-unlocked');
+  });
+
+  $('goalsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    syncCalendar();
+    state.goalNames = {};
+    for (const input of $('goalFields').querySelectorAll('input')) {
+      const name = input.value.replace(/\s+/g, ' ').trim();
+      if (name) state.goalNames[input.name] = name;
+    }
+    buildTasks();
+    state.done = state.done.filter(id => tasks.some(task => task.id === id));    // a removed goal is no longer ticked
+    undoSnapshot = null;
+    save();
+    render();
+    goalsModal.close();
+    $('shop').close();
+    sfx.success();
+    showToast('Goals saved', false);
+  });
+
   /* ==================== Events ==================== */
   $('endDayBtn').addEventListener('click', endDay);
 
@@ -1364,7 +1738,7 @@
   $('closeShop').addEventListener('click', () => { sfx.click(); shop.close(); });
   const shareModal = $('shareModal');
   // A tap above a sheet closes it
-  [shop, shareModal].forEach(sheet => sheet.addEventListener('click', e => {
+  [shop, shareModal, proModal, goalsModal].forEach(sheet => sheet.addEventListener('click', e => {
     if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) sheet.close();
   }));
   shop.addEventListener('close', disarmReset);
@@ -1375,6 +1749,16 @@
   $('nativeShareBtn').addEventListener('click', shareCard.share);
 
   $('rewards').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act) {
+      sfx.click();
+      if (act === 'goals' || (act === 'gold' && !state.isPro)) { openPro(); return; }
+      state.arena = act === 'gold';
+      save();
+      render();
+      $('rewards').querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const id = e.target.closest('.wear')?.dataset.id;
     if (!id) return;
     state.worn = state.worn.includes(id) ? state.worn.filter(w => w !== id) : [...state.worn, id];
@@ -1392,12 +1776,13 @@
     const btn = $('resetBtn');
     if (!btn.classList.contains('armed')) {
       btn.classList.add('armed');
-      btn.textContent = 'Tap again to erase everything';
+      btn.textContent = state.isPro ? 'Tap again to erase everything, Pro too' : 'Tap again to erase everything';
       return;
     }
     state = { ...freshState(), sound: state.sound, firstSeen: state.firstSeen, countedDay: state.countedDay };
     undoSnapshot = null;
     save();
+    buildTasks();
     render();
     shop.close();
   });
@@ -1414,6 +1799,7 @@
   /* ==================== Start ==================== */
   Object.values(MOODS).forEach(m => { new Image().src = m.src; });   // preload, so swaps never flash
   $('app').classList.toggle('testing', TEST_MODE);
+  buildTasks();
   syncCalendar();
   save();
   render();
